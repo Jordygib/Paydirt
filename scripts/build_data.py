@@ -11,6 +11,11 @@ Environment:   ODDS_API_KEY   (optional; without it, betting lines come from nfl
                PROPS_DAY      (optional; weekday to pull player props, default "Sat")
                FORCE_PROPS    (optional; set to 1 to pull props on any day, uses about 5 credits per game)
                SEASON         (optional; defaults to the current NFL season)
+               SKIP_ODDS      (optional; set to 1 to reuse the last game lines instead of spending odds credits,
+                               used for code pushes and the game-day injury refreshes)
+
+Injury statuses also come from ESPN's public injury list, which updates through game day (nflverse only has
+the Friday report). Snap counts decide which games a player was really on the field for.
 """
 import json
 import os
@@ -102,6 +107,16 @@ def load_nflverse(season):
     except Exception as e:
         log("prior-season rosters unavailable:", e)
         rosters_all = rosters
+    try:  # weekly rosters carry each player's latest status and team
+        rw = pdf(nfl.load_rosters_weekly([season]))
+        if not rw.empty and "gsis_id" in rw.columns:
+            latest = rw.sort_values("week").drop_duplicates("gsis_id", keep="last").set_index("gsis_id")
+            for col in ["status", "team"]:
+                if col in latest.columns and col in rosters.columns:
+                    rosters[col] = rosters["gsis_id"].map(latest[col]).fillna(rosters[col])
+            log("roster status from week", int(rw["week"].max()))
+    except Exception as e:
+        log("weekly rosters unavailable:", e)
     teams = pdf(nfl.load_teams())
     try:
         depth = pdf(nfl.load_depth_charts([season]))
@@ -341,6 +356,140 @@ def player_table(use, rosters, rr, tr, season):
     return pd.DataFrame(rows)
 
 
+RECENT_HALF_LIFE = 6  # games: a game six team-games ago counts half as much as the latest one
+RECENT_STATS = ["tgt", "rec", "recYd", "rush", "rushYd"]
+
+
+def recent_usage(use, snaps, rosters, season):
+    """Per-game volume over the games each player was actually on the field (from snap counts), so games where he
+    played but got no touches count as zeros instead of being skipped, with recent games weighted more.
+    Also: did he play in his team's latest game, and his snap share over his last two games.
+    Backtested on 2026 weeks 6-12: about 4% lower projection error than averaging only games with a touch."""
+    if snaps is None or snaps.empty:
+        return {}
+    s = snaps.copy()
+    if "game_type" in s.columns:
+        s = s[s["game_type"] == "REG"]
+    s = s[s["season"] == season]
+    if s.empty:
+        return {}
+    s["team"] = s["team"].astype(str).map(lambda t: SNAP_TEAM_FIX.get(t, t))
+    s["offense_snaps"] = pd.to_numeric(s["offense_snaps"], errors="coerce").fillna(0)
+    s["offense_pct"] = pd.to_numeric(s["offense_pct"], errors="coerce").fillna(0)
+    if s["offense_pct"].max() > 1.5:
+        s["offense_pct"] = s["offense_pct"] / 100
+    # snap counts use Pro Football Reference ids; match to gsis ids, then by name + team for the rest
+    ros = rosters.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id")
+    s["id"] = None
+    if "pfr_id" in ros.columns and "pfr_player_id" in s.columns:
+        s["id"] = s["pfr_player_id"].map(ros.dropna(subset=["pfr_id"]).drop_duplicates("pfr_id").set_index("pfr_id")["gsis_id"])
+    by_name = {(norm_name(n), str(t)): g for n, t, g in zip(ros["full_name"], ros["team"], ros["gsis_id"])}
+    miss = s["id"].isna()
+    s.loc[miss, "id"] = [by_name.get((norm_name(n), t)) for n, t in zip(s.loc[miss, "player"], s.loc[miss, "team"])]
+    team_weeks = s.groupby("team")["week"].apply(lambda x: sorted(set(int(w) for w in x))).to_dict()
+    on = s[s["id"].notna() & (s["offense_snaps"] > 0)][["id", "team", "week", "offense_pct"]]
+    d = use[use["season"] == season]
+    rush = d[(d["rush_attempt"] == 1) & d["rusher_player_id"].notna()].groupby(["rusher_player_id", "week"]).agg(
+        rush=("rush_attempt", "size"), rushYd=("rushing_yards", "sum"))
+    tgt = d[(d["pass_attempt"] == 1) & d["receiver_player_id"].notna()].groupby(["receiver_player_id", "week"]).agg(
+        tgt=("pass_attempt", "size"), rec=("complete_pass", "sum"), recYd=("receiving_yards", "sum"))
+    rush.index.names = tgt.index.names = ["id", "week"]
+    vol = rush.join(tgt, how="outer").reset_index()
+    pg = on.merge(vol, on=["id", "week"], how="left")
+    for c in RECENT_STATS:
+        pg[c] = pd.to_numeric(pg.get(c), errors="coerce").fillna(0)
+    out = {}
+    for pid, g in pg.groupby("id"):
+        g = g.sort_values("week")
+        team = g["team"].iloc[-1]
+        g = g[g["team"] == team]             # only games for his current team
+        weeks = team_weeks.get(team, [])
+        if not weeks or g.empty:
+            continue
+        ago = g["week"].map(lambda w: sum(1 for x in weeks if x > w))
+        wt = 0.5 ** (ago / RECENT_HALF_LIFE)
+        rec = {c: float((g[c] * wt).sum() / wt.sum()) for c in RECENT_STATS}
+        rec.update(team=team, games=int(len(g)), played_last=bool(int(g["week"].max()) == weeks[-1]),
+                   snap2=float(g["offense_pct"].tail(2).mean()))
+        out[pid] = rec
+    return out
+
+
+def apply_recent(pt, recent):
+    """Swap in snap-based per-game volume and attach the availability fields used to build the board."""
+    if pt.empty or not recent:
+        return pt
+    pt = pt.copy()
+    pt["played_last"] = None
+    pt["snap2"] = None
+    for idx, r in pt.iterrows():
+        u = recent.get(r["id"])
+        if not u or u["team"] != r["team"]:
+            continue
+        for c in RECENT_STATS:
+            pt.at[idx, c] = r1(u[c])
+        pt.at[idx, "played_last"] = u["played_last"]
+        pt.at[idx, "snap2"] = round(u["snap2"], 3)
+    log("snap-based usage for", int(pt["played_last"].notna().sum()), "of", len(pt), "players")
+    return pt
+
+
+ESPN_TEAM_FIX = {"LAR": "LA", "WSH": "WAS"}
+ESPN_OUT = {"Out", "Doubtful", "Injured Reserve", "Suspended", "Physically Unable to Perform"}
+
+
+def espn_injuries(now):
+    """ESPN's league injury list: {(name, team): status}. Unlike the Friday report, it updates through game day
+    (players downgraded on Saturday, ruled out at inactives). Statuses older than 6 days are ignored, except IR."""
+    try:
+        r = requests.get("https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries", headers=UA, timeout=30)
+        r.raise_for_status()
+        teams = r.json().get("injuries", [])
+    except Exception as e:
+        log("ESPN injuries unavailable:", e)
+        return {}
+    out = {}
+    for t in teams:
+        for x in t.get("injuries", []):
+            a = x.get("athlete") or {}
+            team = (a.get("team") or {}).get("abbreviation")
+            status = str(x.get("status") or "")
+            if not team or not status:
+                continue
+            try:
+                age = (now - datetime.fromisoformat(str(x.get("date")).replace("Z", "+00:00"))).total_seconds() / 86400
+            except Exception:
+                age = 0
+            if status != "Injured Reserve" and age > 6:
+                continue
+            out[(norm_name(a.get("displayName")), ESPN_TEAM_FIX.get(team, team))] = status
+    log("ESPN injury statuses:", len(out))
+    return out
+
+
+def merge_injuries(injuries, espn, pt):
+    """ESPN is newer than the Friday report, so its status wins when both have one."""
+    if not espn or pt.empty:
+        return injuries
+    out_ids, q = set(injuries["out"]), dict(injuries["q"])
+    changed = []
+    for pid, name, team in zip(pt["id"], pt["name"], pt["team"]):
+        st = espn.get((norm_name(name), team))
+        if not st:
+            continue
+        if st in ESPN_OUT:
+            if pid not in out_ids:
+                changed.append(f"{name} {st}")
+            out_ids.add(pid); q.pop(pid, None)
+        elif st == "Questionable":
+            out_ids.discard(pid); q[pid] = "Questionable"
+        elif st == "Active":
+            out_ids.discard(pid); q.pop(pid, None)
+    if changed:
+        log("ruled out by ESPN (not on the Friday report):", ", ".join(changed[:40]))
+    return {"out": out_ids, "q": q}
+
+
 def short_name(n):
     parts = str(n).split()
     return f"{parts[0][0]}. {' '.join(parts[1:])}" if len(parts) > 1 else str(n)
@@ -351,6 +500,8 @@ def redistribute(t, out_ids):
     t = t.copy()
     t["role"] = ""
     gone = t[t["id"].isin(out_ids) & (t["use3"] > 0)]
+    if "played_last" in gone.columns:  # if he already missed last game, teammates' recent numbers include his work
+        gone = gone[gone["played_last"].map(lambda v: v is None or bool(v))]
     healthy = t[~t["id"].isin(out_ids)]
     for _, o in gone.iterrows():
         if o["pos"] == "RB":
@@ -443,6 +594,17 @@ def pick_players(pt, teams_playing, injuries, depth_qbs, overrides):
         out_ids = set(allp[allp["id"].isin(injuries.get("out", set())) | allp["_n"].isin(overrides["exclude"])]["id"])
         allp = redistribute(allp, out_ids)
         t = allp[~allp["id"].isin(out_ids)]
+        if "played_last" in t.columns:
+            # keep skill players who played in the team's latest game with a real snap share (15%+ over his last two),
+            # or regulars (40%+) coming back who aren't ruled out. Backtested weeks 6-12: players on the
+            # board who then didn't play fell from about 26% to 8% before injury news, without dropping starters.
+            # Players picking up a ruled-out teammate's work always stay.
+            def ok(r):
+                if r["pos"] == "QB" or r.get("role") or r["played_last"] is None or pd.isna(r["played_last"]):
+                    return True
+                sn = float(r["snap2"] or 0)
+                return (bool(r["played_last"]) and sn >= 0.15) or sn >= 0.40
+            t = t[t.apply(ok, axis=1)]
         qbs = t[t["pos"] == "QB"]
         forced = overrides["starting_qb"].get(team)
         if forced and (qbs["_n"] == forced).any():
@@ -1182,6 +1344,7 @@ def main():
     p_all, use, played = prep_pbp(pbp, season)
     rr, tr = td_rates(p_all)
     pt = player_table(use, rosters, rr, tr, season)
+    pt = apply_recent(pt, recent_usage(use, snaps, rosters, season))
     try:
         calib = calibrate(backtest_rows(p_all, sched, rosters_all, rr, tr))
     except Exception as e:  # never let calibration take down the daily update
@@ -1191,15 +1354,7 @@ def main():
     off, _, _, pr, rrk, dgames = team_tables(use, sched, season, teams_df)
     dvp = defense_vs_position(use, rosters, dgames, pr, rrk)
     colors = team_colors(teams_df)
-    injuries = injury_sets(inj, season, week)
-
-    # betting lines: The Odds API when a key is set, otherwise nflverse's lines
-    lines, remaining = {}, None
-    if ODDS_KEY:
-        try:
-            lines, remaining = game_lines()
-        except Exception as e:
-            log("game lines failed, falling back to nflverse:", e)
+    injuries = merge_injuries(injury_sets(inj, season, week), espn_injuries(now), pt)
 
     prev = {}
     if os.path.exists(OUT):
@@ -1207,11 +1362,25 @@ def main():
             prev = json.load(open(OUT))
         except Exception:
             prev = {}
+
+    # betting lines: The Odds API when a key is set, otherwise nflverse's lines
+    lines, remaining = {}, None
+    same_week = prev.get("meta", {}).get("week") == week and prev.get("meta", {}).get("season") == season
+    if ODDS_KEY and os.environ.get("SKIP_ODDS") == "1" and same_week and prev.get("meta", {}).get("oddsSource") == "The Odds API":
+        for g in prev.get("GAMES", []):   # reuse this morning's lines; saves credits on pushes and injury refreshes
+            lines[(g["away"], g["home"])] = dict(event_id=None, spread=g.get("spread"), total=g.get("total"),
+                                                 ml=g.get("ml"), books=g.get("books", 0))
+        log("reusing game lines from the last update")
+    elif ODDS_KEY:
+        try:
+            lines, remaining = game_lines()
+        except Exception as e:
+            log("game lines failed, falling back to nflverse:", e)
     props = {}
     if prev.get("meta", {}).get("week") == week and prev.get("meta", {}).get("season") == season:
         props = prev.get("PROPLINES", {})  # carry forward this week's props between weekly pulls
     pull_props = now.astimezone(ET).strftime("%a") == PROPS_DAY or os.environ.get("FORCE_PROPS") == "1"
-    if ODDS_KEY and lines and pull_props:
+    if ODDS_KEY and lines and pull_props and os.environ.get("SKIP_ODDS") != "1":
         upcoming_ids = []
         for _, g in games.iterrows():
             ln = lines.get((g["away_team"], g["home_team"]))

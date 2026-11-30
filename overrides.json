@@ -1,4 +1,6 @@
 {
-  "exclude": ["Athan Kaliakmanis", "David Montgomery"],
+  "exclude": [
+    "Athan Kaliakmanis"
+  ],
   "starting_qb": {}
 }
