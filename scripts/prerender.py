@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SITE = "https://tdsignal.app"
 PORT = 8123
-SECTIONS = {"slate": "/", "td": "/td-model/", "props": "/props/", "snaps": "/snap-counts/",
+SECTIONS = {"slate": "/", "live": "/live/", "td": "/td-model/", "props": "/props/", "snaps": "/snap-counts/",
             "defense": "/defenses/", "method": "/how-it-works/", "record": "/record/"}
 
 

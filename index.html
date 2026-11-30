@@ -539,6 +539,55 @@ nav.main a:hover::before{opacity:1}
 a,button,summary,input,label,select{touch-action:manipulation}
 html{-webkit-tap-highlight-color:rgba(255,106,43,.15)}
 @media (max-width:760px){.search input{font-size:16px}}
+
+/* ---------- Game day / Live ---------- */
+nav.main a .ldot{display:none;width:7px;height:7px;margin-right:6px;vertical-align:2px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 8px #FF5A5A;animation:pulse 1.2s ease-in-out infinite}
+nav.main a.islive .ldot{display:inline-block}
+@media (min-width:761px){nav.main a{padding-left:8px;padding-right:8px}}
+.time:has(.lsc) .cd,.mid:has(.lsc) .cd{display:none}
+.tvb{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--muted);text-transform:uppercase}
+.tvb svg{opacity:.8}
+.lsc{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;font-family:var(--display);font-weight:800;font-size:16px;color:var(--ink)}
+.lsc b{font-size:19px}.lsc>span{color:var(--faint)}
+.lsc small{width:100%;font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted)}
+.lsc.in small{color:#FF5A5A}
+.lsc i{width:7px;height:7px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 8px #FF5A5A;animation:pulse 1.2s ease-in-out infinite}
+.livecols{margin-top:18px}
+.swc{padding:16px 18px}
+.swc .legs{margin-top:8px}
+.sw .swl{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent2);margin-bottom:1px}
+.sw.st-win .lt small{color:var(--turf)} .sw.st-loss .lt small{color:#FF7A7A}
+.swbar{display:block;height:5px;margin-top:6px;background:var(--raise);border-radius:4px;overflow:hidden;max-width:220px}
+.swbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .6s}
+.book{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:16px 18px}
+.book>div{display:flex;flex-direction:column;gap:2px}
+.book b{font-family:var(--display);font-size:22px;font-weight:900;font-style:italic;text-transform:uppercase}
+.bookbtn{flex:none;display:inline-block;padding:10px 20px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#120600;font-weight:800;text-decoration:none;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.bookbtn:hover{filter:brightness(1.1)}
+.bookfine{width:100%;margin:0;font-size:12px}
+.lboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lb{display:flex;flex-direction:column;gap:6px;padding:14px 16px;text-decoration:none;color:inherit}
+.lb.in{border-color:rgba(255,90,90,.45)}
+.lbt{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:20px}
+.lbt b{font-weight:900}
+.lbs{margin-left:auto;font-weight:900;font-size:24px;order:4}
+.lb.post .lbt{opacity:.85}
+.ball{width:12px;height:8px;border-radius:50%;background:#A0522D;border:1px solid #fff3;flex:none;order:3}
+.ball.rz{box-shadow:0 0 0 3px rgba(255,90,90,.5)}
+.lbf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:13px}
+.lbf .live{font-size:13px;padding:0;background:none}
+.lbf .tvb{margin:0}
+.lbf small{color:var(--muted)}
+.tdfeed{list-style:none;margin:0;padding:4px 0}
+.tdf{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.tdf:last-child{border-bottom:0}
+.tdf .lt{flex:1;min-width:0}
+.tdf .lt em{font-style:normal;color:var(--accent2);font-weight:700;font-size:14px}
+.tdf small{display:block;color:var(--muted);font-size:13px}
+.tdtag{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:1px 7px;background:var(--accent-soft);color:var(--accent2);border-radius:4px}
+.watch{flex:none;font-size:13px;font-weight:700;color:var(--accent2);text-decoration:none;white-space:nowrap}
+.watch:hover{text-decoration:underline}
+@media (max-width:600px){.tdf{flex-wrap:wrap}.tdf .lt{flex-basis:calc(100% - 50px)}.watch{margin-left:42px}.lboard{grid-template-columns:1fr 1fr;gap:8px}.lb{padding:11px 12px}.lbt{font-size:17px;gap:6px}.lbt svg{width:24px;height:24px}.lbs{font-size:20px}.lbf{font-size:12px}}
 </style>
 </head>
 <body>
@@ -552,6 +601,7 @@ html{-webkit-tap-highlight-color:rgba(255,106,43,.15)}
     </a>
     <nav class="main" id="nav">
       <a href="/" data-r="slate">Slate</a>
+      <a href="/live/" data-r="live"><i class="ldot"></i>Live</a>
       <a href="/td-model/" data-r="td">TD model</a>
       <a href="/props/" data-r="props">Props</a>
       <a href="/snap-counts/" data-r="snaps">Snap counts</a>
@@ -567,7 +617,7 @@ html{-webkit-tap-highlight-color:rgba(255,106,43,.15)}
   <div class="sf-in">
     <div class="sf-brand">TD<b>SIGNAL</b></div>
     <p><strong>NFL anytime touchdown predictions and player prop projections for every game.</strong> TD Signal estimates each player's chance to score from red-zone usage, game script, defensive matchups, and weather, then builds passing, rushing, and receiving projections step by step. Snap counts, defense-versus-position rankings, kickoff weather, and a fully graded record of our weekly parlay and prop picks are updated daily throughout the NFL season.</p>
-    <nav class="sf-nav" id="footNav"><a href="/" data-r="slate">Week slate</a><a href="/td-model/" data-r="td">Anytime TD odds</a><a href="/props/" data-r="props">Player props</a><a href="/snap-counts/" data-r="snaps">Snap counts</a><a href="/defenses/" data-r="defense">Defense vs position</a><a href="/record/" data-r="record">Picks record</a><a href="/how-it-works/" data-r="method">How it works</a></nav>
+    <nav class="sf-nav" id="footNav"><a href="/" data-r="slate">Week slate</a><a href="/live/" data-r="live">Live scores</a><a href="/td-model/" data-r="td">Anytime TD odds</a><a href="/props/" data-r="props">Player props</a><a href="/snap-counts/" data-r="snaps">Snap counts</a><a href="/defenses/" data-r="defense">Defense vs position</a><a href="/record/" data-r="record">Picks record</a><a href="/how-it-works/" data-r="method">How it works</a></nav>
     <p class="sf-legal">For entertainment and information only. Must be 21+ to bet. Gambling problem? Call 1-800-GAMBLER. TD Signal is not affiliated with the NFL or any team.</p>
   </div>
 </footer>
@@ -886,7 +936,7 @@ function viewSlate(){
   const rows=GAMES.map(g=>{
     const im=wxImpact(g),best=ALL.find(x=>x.m.g===g);
     return `<a class="card ${rv()}" href="${linkTo("game/"+g.id)}"><div class="gr">
-      <div class="time">${g.time.replace(" ET","")}<small>${g.day.split(",")[0]} ET</small>${cd(g,"short")}</div>
+      <div class="time">${g.time.replace(" ET","")}<small>${g.day.split(",")[0]} ET</small>${cd(g,"short")}<span data-lsc="${gKey(g)}">${lscHTML(gKey(g))}</span><span data-tv="${gKey(g)}">${tvHTML(gKey(g))}</span></div>
       <div class="bug"><span class="slab" style="--tc:${TEAMS[g.away].c}">${shield(g.away,44)}<b>${g.away}</b><span class="sc">${f1(implied(g,g.away))}</span></span><span class="at">@</span><span class="slab" style="--tc:${TEAMS[g.home].c}">${shield(g.home,44,true)}<b>${g.home}</b><span class="sc">${f1(implied(g,g.home))}</span></span></div>
       <div class="wxp">${icon(wxIcon(g))}<div>${g.wx.indoor?"Indoors":g.wx.temp==="--"?"Weather":`${g.wx.temp}°, ${g.wx.wind} mph`}<div class="small ${im.lvl}">${im.txt}</div></div></div>
       <div class="thr">Top TD threat<b>${best.name}</b><em>${fmtPct(best.m.prob)}</em></div>
@@ -896,6 +946,7 @@ function viewSlate(){
   <div class="sample ${rv()}"><i></i>${LIVE?`Live data, updated ${new Date(META.updated).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. Lines from ${META.oddsSource}.`:"Prototype running on sample data"}</div>
   ${(()=>{const n=nextGame();return n?`<a class="card nextko ${rv()}" href="${linkTo("game/"+n.id)}"><div class="nk-l"><span class="nk-t">Next kickoff</span><span class="nk-m">${shield(n.away,40)}<b>${n.away}</b><span class="at">at</span>${shield(n.home,40,true)}<b>${n.home}</b></span><span class="small">${n.day}, ${n.time}</span></div><div class="cd-clockwrap">${cd(n,"clock")}</div></a>`:""})()}
   ${picksCard()}
+  ${bookCTA()}
   <a class="card feature ${rv()}" href="${linkTo("player/"+slug(a.name))}">
     <span class="bignum" aria-hidden="true">${NUM[a.name]??""}</span>
     <svg class="play" viewBox="0 0 300 200" aria-hidden="true"><defs><marker id="arw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
@@ -1236,7 +1287,7 @@ function viewGame(id){
   <div class="card gh ${rv()}"><div class="wash" style="--ca:${TEAMS[g.away].c};--ch:${TEAMS[g.home].c}"></div>
     <div class="gh-row">
       <div class="side-t">${shield(g.away,92)}<span class="ab">${g.away}</span><span class="full">${TEAMS[g.away].n}</span><span class="pt">${count(pa,1)}<small>projected</small></span></div>
-      <div class="mid"><span class="k">${g.time}</span><span class="small">${g.day}</span><div class="chips">${g.ml&&g.ml[g.away]?`<span>${g.away} ${fmtOdds(g.ml[g.away].price)}</span><span>${g.home} ${fmtOdds(g.ml[g.home].price)}</span>`:""}<span>${g.home} ${g.spread>0?"+":""}${g.spread}</span><span>O/U ${g.total}</span><span class="${im.lvl}">${im.txt}</span></div>${cd(g,"clock")}</div>
+      <div class="mid"><span class="k">${g.time}</span><span class="small">${g.day}</span><span data-tv="${gKey(g)}">${tvHTML(gKey(g))}</span><span data-lsc="${gKey(g)}">${lscHTML(gKey(g))}</span><div class="chips">${g.ml&&g.ml[g.away]?`<span>${g.away} ${fmtOdds(g.ml[g.away].price)}</span><span>${g.home} ${fmtOdds(g.ml[g.home].price)}</span>`:""}<span>${g.home} ${g.spread>0?"+":""}${g.spread}</span><span>O/U ${g.total}</span><span class="${im.lvl}">${im.txt}</span></div>${cd(g,"clock")}</div>
       <div class="side-t h">${shield(g.home,92,true)}<span class="ab">${g.home}</span><span class="full">${TEAMS[g.home].n}</span><span class="pt">${count(ph,1)}<small>projected</small></span></div>
     </div>
   </div>
@@ -1319,12 +1370,178 @@ document.addEventListener("pointermove",e=>{
 });
 
 
+// ---------- Game day: live scores, where to watch, TD feed ----------
+// Data comes from ESPN's public scoreboard, loaded by each visitor's browser while they're on the site.
+// If ESPN ever blocks or changes it, the Live page says scores are unavailable and the rest of the site is unaffected.
+
+// SPORTSBOOK BUTTON: when an affiliate program approves you, paste your tracking link as the url below. Nothing else changes.
+const BOOK={name:"FanDuel",url:"https://sportsbook.fanduel.com/"};
+
+const ESPN="https://site.api.espn.com/apis/site/v2/sports/football/nfl/";
+const ESPN_TEAM={LAR:"LA",WSH:"WAS"};            // ESPN team codes that differ from ours
+const LV={ok:false,err:false,games:{},tds:[],stats:{},sums:{},at:0,timer:0};
+const nameKey=n=>qnorm(n).replace(/\b(jr|sr|ii|iii|iv|v)\b/g,"").replace(/\s+/g," ").trim();
+const gKey=g=>g.away+"@"+g.home;
+const tmCode=a=>ESPN_TEAM[a]||a;
+
+function parseSum(s,g){
+  const tds=(s.scoringPlays||[]).filter(p=>p.scoringType&&p.scoringType.abbreviation==="TD").map(p=>{
+    const m=String(p.text||"").match(/^(.+?)\s+(?:\d+\s+Yd|Fumble|Blocked|Interception|Punt|Kickoff)/i),name=m?m[1].trim():"";
+    return {id:p.id,name,key:nameKey(name),team:tmCode(p.team&&p.team.abbreviation||""),text:p.text||"",
+      kind:(p.type&&p.type.text)||"Touchdown",q:p.period&&p.period.number,clock:p.clock&&p.clock.displayValue,g:gKey(g)};
+  });
+  const stats={};
+  for(const t of (s.boxscore&&s.boxscore.players)||[]) for(const c of t.statistics||[]) for(const a of c.athletes||[]){
+    const k=nameKey(a.athlete&&a.athlete.displayName); if(!k) continue;
+    const o=stats[k]||(stats[k]={}), v=key=>{const i=(c.keys||[]).indexOf(key);return i<0?undefined:parseFloat(a.stats[i])||0};
+    if(c.name==="passing"){o.passYd=v("passingYards");o.passTd=v("passingTouchdowns")}
+    if(c.name==="rushing") o.rushYd=v("rushingYards");
+    if(c.name==="receiving"){o.rec=v("receptions");o.recYd=v("receivingYards")}
+  }
+  const vids=(s.videos||[]).map(v=>({h:v.headline||"",u:v.links&&v.links.web&&v.links.web.href})).filter(v=>v.u);
+  return {tds,stats,vids};
+}
+
+async function liveFetch(){
+  try{
+    const q=META&&META.week&&META.week<=18?`?seasontype=2&week=${META.week}&dates=${META.season}`:"";
+    const res=await fetch(ESPN+"scoreboard"+q,{cache:"no-store"}); if(!res.ok) throw 0;
+    const sb=await res.json(), games={};
+    for(const e of sb.events||[]){
+      const c=e.competitions[0],H=c.competitors.find(x=>x.homeAway==="home"),A=c.competitors.find(x=>x.homeAway==="away"),st=e.status.type,si=c.situation||{};
+      const g={eid:e.id,away:tmCode(A.team.abbreviation),home:tmCode(H.team.abbreviation),as:+A.score||0,hs:+H.score||0,
+        state:st.state,done:!!st.completed,detail:st.shortDetail||"",kick:e.date,
+        tv:[...new Set((c.broadcasts||[]).flatMap(b=>b.names||[]))],
+        poss:si.possession?(si.possession===A.team.id?tmCode(A.team.abbreviation):tmCode(H.team.abbreviation)):"",
+        rz:!!si.isRedZone,dd:si.shortDownDistanceText||"",
+        hl:(c.highlights||[]).map(v=>({h:v.headline||"",u:v.links&&v.links.web&&v.links.web.href})).filter(v=>v.u)};
+      games[gKey(g)]=g;
+    }
+    const need=Object.values(games).filter(g=>g.state==="in"||(g.state==="post"&&!LV.sums[g.eid]));
+    await Promise.all(need.map(async g=>{try{const r=await fetch(ESPN+"summary?event="+g.eid,{cache:"no-store"});if(r.ok)LV.sums[g.eid]=parseSum(await r.json(),g)}catch(e){}}));
+    const order=Object.values(games).sort((a,b)=>(a.state==="in"?0:1)-(b.state==="in"?0:1));
+    LV.tds=order.flatMap(g=>LV.sums[g.eid]?[...LV.sums[g.eid].tds].reverse():[]);
+    LV.stats={};order.forEach(g=>LV.sums[g.eid]&&Object.assign(LV.stats,LV.sums[g.eid].stats));
+    LV.games=games;LV.ok=true;LV.err=false;LV.at=Date.now();
+  }catch(e){LV.err=true}
+  liveApply();
+}
+function liveSchedule(){
+  clearTimeout(LV.timer);
+  const gs=Object.values(LV.games),anyLive=gs.some(g=>g.state==="in"),soon=GAMES.some(g=>{const t=kickMs(g)-Date.now();return t<20*6e4&&t>-GAME_MS});
+  LV.timer=setTimeout(async()=>{if(!document.hidden) await liveFetch();liveSchedule()},anyLive||soon?30000:300000);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LV.at&&Date.now()-LV.at>30000) liveFetch().then(liveSchedule)});
+function liveStart(){liveFetch().then(liveSchedule)}
+
+// fills the TV and live-score spots on every page, and redraws the Live page
+function liveApply(){
+  document.querySelectorAll("[data-tv]").forEach(el=>{const h=tvHTML(el.dataset.tv);if(el.innerHTML!==h)el.innerHTML=h});
+  document.querySelectorAll("[data-lsc]").forEach(el=>{const h=lscHTML(el.dataset.lsc);if(el.innerHTML!==h)el.innerHTML=h});
+  const on=Object.values(LV.games).some(g=>g.state==="in");
+  document.querySelectorAll('a[data-r="live"]').forEach(a=>a.classList.toggle("islive",on));
+  const box=document.getElementById("liveBox");
+  if(box){box.innerHTML=liveBody();tickCountdowns()}
+}
+const TVSVG='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 2l3 4 3-4"/></svg>';
+function tvHTML(k){const g=LV.games[k];return g&&g.tv.length?`<span class="tvb" title="Where to watch">${TVSVG}${g.tv.map(esc).join(" · ")}</span>`:""}
+function lscHTML(k){
+  const g=LV.games[k]; if(!g||g.state==="pre") return "";
+  return `<span class="lsc ${g.state}">${g.state==="in"?"<i></i>":""}${g.away} <b>${g.as}</b><span>-</span><b>${g.hs}</b> ${g.home}<small>${esc(g.detail)}</small></span>`;
+}
+
+// ---- grading picks live ----
+const gameForTeam=t=>Object.values(LV.games).find(g=>g.away===t||g.home===t);
+const teamOfPlayer=n=>{const x=ALL.find(p=>nameKey(p.name)===nameKey(n));return x?x.team:null};
+const tdsFor=(name,team)=>LV.tds.filter(t=>t.key===nameKey(name)&&(!team||!t.team||t.team===team));
+const STATK={"rushing yards":["rushYd","rush yds"],"receiving yards":["recYd","rec yds"],"passing yards":["passYd","pass yds"],"receptions":["rec","catches"],"rush + rec yards":["rr","rush + rec yds"],"rushing + receiving yards":["rr","rush + rec yds"],"passing tds":["passTd","pass TDs"],"passing touchdowns":["passTd","pass TDs"]};
+function statNow(name,k){const s=LV.stats[nameKey(name)]||{};return k==="rr"?(s.rushYd||0)+(s.recYd||0):(s[k]||0)}
+// returns {s: win|loss|live|pending|push, d: detail text, bar: 0..1 or null}
+function sweat(l){
+  if(l.status==="win"||l.status==="loss"||l.status==="push"||l.status==="void") return {s:l.status,d:l.detail||""};
+  const team=l.team&&!l.player?l.team:(l.team||teamOfPlayer(l.player)),g=team?gameForTeam(team):null;
+  if(!g) return {s:"pending",d:""};
+  if(g.state==="pre") return {s:"pending",d:"Kicks off "+new Date(g.kick).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})};
+  const m=String(l.market||"").toLowerCase(),side=(l.side||"over").toLowerCase(),done=g.done;
+  if(!l.player){                                   // team legs: moneyline, spread, total
+    const mine=g.home===team?g.hs:g.as,opp=g.home===team?g.as:g.hs;
+    let v,d;
+    if(m==="moneyline"){v=mine-opp;d=`${team} ${mine}-${opp}`}
+    else if(m==="spread"){v=mine+(+l.line)-opp;d=`${team} ${mine}-${opp}`}
+    else if(m.includes("total")){const t=g.as+g.hs;v=side==="under"?(+l.line)-t:t-(+l.line);d=`${t} total pts`;if(side==="over"&&v>0)return {s:"win",d}}
+    else return {s:"live",d:""};
+    return {s:done?(v>0?"win":v<0?"loss":"push"):"live",d:done?d:d+", "+g.detail};
+  }
+  if(m.includes("anytime")){
+    const n=tdsFor(l.player,team).length;
+    return n?{s:"win",d:n>1?n+" TDs":"Scored"}:{s:done?"loss":"live",d:done?"No TD":"No TD yet, "+g.detail};
+  }
+  const sk=STATK[m]; if(!sk) return {s:"live",d:g.detail};
+  const cur=statNow(l.player,sk[0]),line=+l.line,txt=`${cur} of ${line} ${sk[1]}`;
+  if(side==="over"){if(cur>line) return {s:"win",d:`${cur} ${sk[1]}`};return {s:done?"loss":"live",d:done?`${cur} ${sk[1]}`:txt,bar:Math.min(1,cur/line)}}
+  if(cur>line) return {s:"loss",d:`${cur} ${sk[1]}`};
+  return {s:done?"win":"live",d:done?`${cur} ${sk[1]}`:txt,bar:Math.min(1,cur/line)};
+}
+const SW_ICON={...STAT_ICON,live:'<span class="lgs pend">●</span>'};
+function sweatRow(l,label){
+  const r=sweat(l);
+  return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt">${label?`<em class="swl">${label}</em>`:""}${legText(l)}<small>${esc(r.d||"")}</small>${r.bar!=null?`<span class="swbar"><i style="width:${(r.bar*100).toFixed(0)}%"></i></span>`:""}</span>${l.odds!=null?`<span class="lo">${fmtOdds(+l.odds)}</span>`:""}</li>`;
+}
+function watchLink(t){
+  const last=t.name.split(" ").filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop()||t.name,g=LV.games[t.g]||{};
+  const v=[...(LV.sums[g.eid]&&LV.sums[g.eid].vids||[]),...(g.hl||[])].find(x=>x.h.toLowerCase().includes(last.toLowerCase()));
+  if(v) return `<a class="watch" href="${esc(v.u)}" target="_blank" rel="noopener">▶ Watch the TD</a>`;
+  const team=TEAMS[t.team]?TEAMS[t.team].n:t.team;
+  return `<a class="watch" href="https://www.youtube.com/@NFL/search?query=${encodeURIComponent(`${t.name} touchdown ${team}`)}" target="_blank" rel="noopener">▶ Find the clip</a>`;
+}
+function bookCTA(){
+  return `<div class="card book ${rv()}"><div><b>Bet this week's picks</b><span class="small">Lines move, so check the price at the book before you bet.</span></div><a class="bookbtn" href="${esc(BOOK.url)}" target="_blank" rel="sponsored nofollow noopener">Open ${esc(BOOK.name)}</a>
+    <p class="small bookfine">21+ and physically in a legal state. Bet responsibly. Gambling problem? Call 1-800-GAMBLER.</p></div>`;
+}
+function liveBody(){
+  if(!LV.ok) return `<div class="card empty">${LV.err?"Live scores aren't available right now. Check back in a few minutes.":"Loading live scores…"}</div>`;
+  const gs=Object.values(LV.games),live=gs.filter(g=>g.state==="in").length,n=nextGame();
+  const status=`<div class="sample"><i></i>${live?`${live} game${live>1?"s":""} in progress`:"No games on right now"}. Updated ${new Date(LV.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})}${live?", refreshes every 30 seconds":""}.${!live&&n?` Next kickoff: <b>${n.away} at ${n.home}</b>, ${cd(n,"short")}`:""}</div>`;
+  // sweat board: top TD play + this week's parlay and prop
+  const tp=topPlayPlayer(),D=picksData(),w=D&&!D.sample?D.weeks.find(x=>x.week===(META&&META.week)&&(!META||!x.season||x.season===META.season)):null;
+  let sw=sweatRow({player:tp.name,market:"Anytime TD",odds:null},"Top TD play");
+  if(w&&w.parlay) sw+=w.parlay.legs.map((l,i)=>sweatRow(l,i?"":`Parlay ${fmtOdds(+w.parlay.odds)}`)).join("");
+  if(w&&w.prop) sw+=sweatRow(w.prop,"Prop of the week");
+  // model's top 10
+  const top=ALL.slice(0,10).map(x=>{const r=sweat({player:x.name,team:x.team,market:"Anytime TD"});
+    return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${esc(x.name)}</a> <em>${fmtPct(x.m.prob)}</em><small>${x.pos}, ${x.team}. ${esc(r.d||"")}</small></span></li>`}).join("");
+  const topKeys=new Set(ALL.slice(0,10).map(x=>nameKey(x.name)));
+  // every touchdown
+  const feed=LV.tds.map(t=>{const p=ALL.find(x=>nameKey(x.name)===t.key&&(!t.team||x.team===t.team));
+    return `<li class="tdf">${TEAMS[t.team]?shield(t.team,30):""}<span class="lt"><b>${p?`<a class="pl" href="${linkTo("player/"+slug(p.name))}">${esc(t.name||"Touchdown")}</a>`:esc(t.name||"Touchdown")}</b>${p?` <em>${fmtPct(p.m.prob)} model</em>`:""}${topKeys.has(t.key)?' <span class="tdtag">Top 10 pick</span>':""}<small>${esc(t.kind)}, Q${t.q||"?"} ${esc(t.clock||"")}. ${esc(t.text)}</small></span>${watchLink(t)}</li>`}).join("");
+  // scoreboard
+  const board=GAMES.map(g=>{const lg=LV.games[gKey(g)],st=lg?lg.state:"pre";
+    const sc=(t,s)=>`<span class="lbt">${shield(t,30)}<b>${t}</b>${st!=="pre"?`<span class="lbs">${s}</span>`:""}${lg&&lg.poss===t&&st==="in"?`<i class="ball${lg.rz?" rz":""}" title="${lg.rz?"In the red zone":"Has the ball"}"></i>`:""}</span>`;
+    return `<a class="card lb ${st}" href="${linkTo("game/"+g.id)}">${sc(g.away,lg?lg.as:0)}${sc(g.home,lg?lg.hs:0)}
+      <span class="lbf">${st==="in"?`<span class="live"><i></i>${esc(lg.detail)}</span>${lg.dd?`<small>${esc(lg.dd)}</small>`:""}`:st==="post"?`<span class="final">${esc(lg.detail||"Final")}</span>`:`<span class="small">${g.day.split(",")[0]} ${g.time}</span>`}${tvHTML(gKey(g))}</span></a>`}).join("");
+  return `${status}
+  <div class="cols2 livecols">
+    <div class="card swc"><div class="nk-t">Sweat board</div><ul class="legs">${sw}</ul></div>
+    <div class="card swc"><div class="nk-t">Model's top 10 TD picks</div><ul class="legs">${top}</ul></div>
+  </div>
+  ${bookCTA()}
+  <h2>Scoreboard</h2><div class="lboard">${board}</div>
+  <h2>Every touchdown</h2>${feed?`<div class="card"><ul class="tdfeed">${feed}</ul></div>`:'<div class="card"><p class="small" style="margin:0">No touchdowns yet this week. They show up here as they happen.</p></div>'}
+  <p class="small" style="margin-top:14px">Live scores from ESPN, which can run a little behind the broadcast. Pick results here are unofficial until the daily update grades them from official stats.</p>`;
+}
+function viewLive(){
+  return `<h1 class="${rv()}" data-ghost="Game day">Live</h1>
+  <p class="lede ${rv()}">Live scores, every touchdown as it happens, and how this week's picks are doing. The page updates itself while games are on.</p>
+  <div id="liveBox">${liveBody()}</div>`;
+}
+
+
 // ---------- URLs: real paths on tdsignal.app, hash links elsewhere (previews, local files) ----------
 const SITE="https://tdsignal.app";
 const PATHMODE=/(^|\.)tdsignal\.app$|github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const slug=n=>String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const wkNum=()=>META?META.week:6;
-const SECTION_PATHS={slate:"/",td:"/td-model/",props:"/props/",snaps:"/snap-counts/",defense:"/defenses/",method:"/how-it-works/",record:"/record/"};
+const SECTION_PATHS={slate:"/",live:"/live/",td:"/td-model/",props:"/props/",snaps:"/snap-counts/",defense:"/defenses/",method:"/how-it-works/",record:"/record/"};
 function routeToPath(route){
   const i=route.indexOf("/"),r=i<0?route:route.slice(0,i),a=i<0?"":route.slice(i+1);
   if(r==="game"){const g=GAMES.find(x=>x.id===a);return g?`/week-${wkNum()}/${g.away.toLowerCase()}-at-${g.home.toLowerCase()}/`:"/"}
@@ -1363,6 +1580,7 @@ function setMeta(route){
     props:[`NFL Player Prop Projections, Week ${wk} | TD Signal`,`Passing, rushing, receiving yards and receptions projections for every Week ${wk} game, with the step-by-step math and matchup grades.`],
     snaps:[`NFL Snap Counts by Team & Position (Week ${wk}) | TD Signal`,`Weekly offensive and defensive snap share for every NFL player, with trends showing whose role is growing or shrinking.`],
     defense:[`NFL Defense vs Position Rankings, Week ${wk} | TD Signal`,`Touchdowns allowed to RBs, WRs, TEs and QBs by every NFL defense versus league average, plus yardage and red zone rankings.`],
+    live:[`NFL Live Scores, Touchdown Tracker & Where to Watch (Week ${wk}) | TD Signal`,`Live NFL scores for Week ${wk}, every touchdown as it happens with highlight links, the TV channel for each game, and live tracking of the weekly TD Signal picks.`],
     record:[`Weekly NFL Parlay & Prop Picks Record | TD Signal`,`Every TD Signal parlay and prop of the week, graded automatically from official stats. Wins and losses, units and ROI.`],
     method:[`How the TD Signal Model Works | TD Signal`,`The math behind TD Signal's NFL touchdown and player prop models, and how they're tested against real results.`]};
     [t,d]=M[r]||M.slate}
@@ -1443,12 +1661,12 @@ function render(){
   rvI=0;
   const h=currentRoute();
   const i=h.indexOf("/"),r=i<0?h:h.slice(0,i),arg=i<0?"":h.slice(i+1);
-  const views={slate:viewSlate,td:viewTD,props:viewProps,defense:viewDefense,method:viewMethod,snaps:viewSnaps,record:viewRecord,game:()=>viewGame(arg),player:()=>viewPlayer(arg)};
+  const views={slate:viewSlate,live:viewLive,td:viewTD,props:viewProps,defense:viewDefense,method:viewMethod,snaps:viewSnaps,record:viewRecord,game:()=>viewGame(arg),player:()=>viewPlayer(arg)};
   document.getElementById("app").innerHTML=(views[r]||viewSlate)();
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===r||((r==="game"||r==="player")&&a.dataset.r==="slate")||(!views[r]&&a.dataset.r==="slate")));
   setMeta(views[r]?h:"slate");
   document.querySelectorAll("#app [data-i]").forEach(el=>el.style.setProperty("--i",el.dataset.i));
-  animateCounts();animateRings();bind();tickCountdowns();
+  animateCounts();animateRings();bind();tickCountdowns();liveApply();
 }
 function bind(){
   const q=document.getElementById("q");
@@ -1493,6 +1711,7 @@ async function boot(){
   document.querySelectorAll("#nav a[data-r],#footNav a[data-r]").forEach(a=>a.setAttribute("href",linkTo(a.dataset.r)));
   document.querySelector(".brand").setAttribute("href",linkTo("slate"));
   render();
+  liveStart();
   window.__ready=true;
 }
 if(!PATHMODE) window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
