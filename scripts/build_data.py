@@ -1294,8 +1294,13 @@ def track_top_play(players, games, dvp, calib, prev, sched, pbp, rosters, snaps,
     ranked = sorted(((model_td_prob(p, by_team[p["team"]], dvp, calib), p) for p in players if p["team"] in by_team),
                     key=lambda x: -x[0])
     cur = next((h for h in hist if h["season"] == season and h["week"] == week), None)
-    if ranked and not (cur and cur.get("locked")):
-        prob, p = ranked[0]
+    # variety: a player who was the Top TD Play in either of the previous two weeks sits out, so the pick rotates
+    recent = {h["name"] for h in hist if h["season"] == season and week - 2 <= h["week"] < week}
+    fresh = [(pr, p) for pr, p in ranked if p["name"] not in recent]
+    if ranked and not fresh:
+        fresh = ranked
+    if fresh and not (cur and cur.get("locked")):
+        prob, p = fresh[0]
         kick = by_team[p["team"]].get("kick")
         entry = {"season": season, "week": week, "name": p["name"], "team": p["team"], "prob": round(prob, 3),
                  "kick": kick, "locked": bool(kick and now >= datetime.fromisoformat(kick)), "result": "pending"}

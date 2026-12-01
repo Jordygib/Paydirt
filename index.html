@@ -402,6 +402,51 @@ table.snaps .stick{position:sticky;left:0;z-index:1;background:var(--panel)}
 .lb>a.cover{position:absolute;inset:0;z-index:1}
 .tdtag{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;background:var(--accent-soft);color:var(--accent2);border-radius:4px;margin-left:6px;vertical-align:2px}
 
+/* slate hero */
+main{overflow-x:clip}
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center;padding:30px 0 34px;margin:-6px 0 24px;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0 45% 0 0;z-index:-1;background:repeating-linear-gradient(-58deg,transparent 0 44px,rgba(255,106,43,.06) 44px 58px);background-size:400px 400px;animation:stripes 16s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 35%,transparent);mask-image:linear-gradient(90deg,#000 35%,transparent)}
+@keyframes stripes{to{background-position:400px 0}}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent2)}
+.hero-tag i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(255,106,43,.6);animation:ping 2s ease-out infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(255,106,43,0)}100%{box-shadow:0 0 0 0 rgba(255,106,43,0)}}
+.hero h1{margin-top:10px}
+.hero-l{min-width:0;container-type:inline-size}
+.h1wk{display:flex;align-items:flex-end;gap:.18em;font-size:clamp(56px,17cqw,140px);font-weight:900;font-stretch:62%;line-height:.8;text-transform:uppercase;letter-spacing:-1px}
+.h1wk b{color:var(--accent)}
+.slash{display:inline-block;width:.16em;height:.66em;margin-bottom:.04em;background:var(--accent);transform:skewX(-22deg);animation:slashin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slashin{from{transform:skewX(-22deg) scaleY(0);transform-origin:bottom}}
+.h1sub{display:block;margin-top:16px;font-size:13px;font-weight:800;font-stretch:100%;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);line-height:1.4}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:20px}
+.hero-meta>span{display:flex;flex-direction:column;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.hero-meta b{font-size:30px;font-weight:900;font-stretch:75%;letter-spacing:0;color:var(--ink);line-height:1.05}
+.hero-ko{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:22px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:rgba(10,13,18,.75);text-decoration:none}
+.hero-ko:hover{border-color:var(--line2)}
+.hero-ko .nk-t{width:100%}
+.hk-m{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:20px;font-weight:900;font-stretch:80%}
+.hk-m em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;font-stretch:100%}
+.hk-m small{width:100%;font-size:12.5px;font-weight:600;font-stretch:100%;color:var(--muted)}
+.hk-m small .tvb{margin:0}
+.hero-ko .cd-clock,.hero-ko .cd{margin:0 0 0 auto;display:flex;gap:6px}
+.hero-ko .cd-unit{min-width:50px;background:var(--panel)}
+.hero-ko .cd-unit b{font-size:22px}
+.hr-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.toplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.toplist li{display:flex;align-items:center;gap:10px;padding-right:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:inset 4px 0 0 var(--tc);animation:rowin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.toplist li:hover{border-color:var(--line2)}
+@keyframes rowin{from{opacity:0;transform:translateX(14px)}}
+.toplist a{flex:1;min-width:0;display:grid;grid-template-columns:22px 24px minmax(0,1fr) auto;column-gap:12px;row-gap:7px;align-items:center;padding:11px 0 11px 16px;text-decoration:none}
+.tl-r{font-size:13px;font-weight:900;color:var(--faint);text-align:center}
+.tl-n{font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-n small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.tl-p{font-size:30px;font-weight:900;font-stretch:72%;color:var(--accent2);line-height:1}
+.tl-p small{font-size:16px}
+.tl-bar{grid-column:2/-1;height:5px;background:var(--raise);border-radius:3px;overflow:hidden}
+.tl-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--tc),var(--accent));animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) + 150ms)}
+@keyframes grow{from{width:0}}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:26px}.hero::before{inset:0 0 40% 0}}
+@media (max-width:760px){.hero{padding-top:20px}.hero-ko .cd-clock,.hero-ko .cd{margin-left:0}.tl-p{font-size:26px}}
+
 /* my picks: + buttons, card, toast */
 .trk{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:18px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .trk:hover{border-color:var(--accent);color:var(--accent2)}
@@ -499,7 +544,7 @@ table.snaps .stick{position:sticky;left:0;z-index:1;background:var(--panel)}
   <div class="sf-in">
     <div class="sf-brand">TD<b>SIGNAL</b></div>
     <p><strong>TD Signal (tdsignal.app) is a free NFL anytime touchdown prediction and player prop site.</strong> TD Signal estimates each player's chance to score from red-zone usage, game script, defensive matchups, and weather, then builds passing, rushing, and receiving projections step by step. Snap counts, defense-versus-position rankings, kickoff weather, and a fully graded record of our weekly parlay and prop picks are updated daily throughout the NFL season.</p>
-    <nav class="sf-nav" id="footNav"><a href="/" data-r="slate">Week slate</a><a href="/live/" data-r="live">Live scores</a><a href="/td-model/" data-r="td">Anytime TD odds</a><a href="/props/" data-r="props">Player props</a><a href="/snap-counts/" data-r="snaps">Snap counts</a><a href="/defenses/" data-r="defense">Defense vs position</a><a href="/record/" data-r="record">Picks record</a><a href="/how-it-works/" data-r="method">How it works</a></nav>
+    <nav class="sf-nav" id="footNav"><a href="/" data-r="slate">Week slate</a><a href="/live/" data-r="live">Live scores</a><a href="/td-model/" data-r="td">Anytime TD odds</a><a href="/props/" data-r="props">Player props</a><a href="/snap-counts/" data-r="snaps">Snap counts</a><a href="/defenses/" data-r="defense">Defense vs position</a><a href="/record/" data-r="record">TD Signal record</a><a href="/how-it-works/" data-r="method">How it works</a></nav>
     <p class="sf-legal">For entertainment and information only. Must be 21+ to bet. Gambling problem? Call 1-800-GAMBLER. TD Signal is not affiliated with the NFL or any team.</p>
   </div>
 </footer>
@@ -800,10 +845,19 @@ function viewSlate(){
       <span class="g-wx">${icon(wxIcon(g))}<span>${g.wx.indoor?"Indoors":g.wx.temp==="--"?"Forecast soon":`${g.wx.temp}°, ${g.wx.wind} mph`}<small class="${im.lvl}">${im.txt}</small></span></span>
       <span class="g-top"><small>Top TD threat</small><b>${best?best.name:"TBD"}</b><em>${best?fmtPct(best.m.prob):""}</em></span>
     </a>`}).join("");
-  return `<div class="pagehead"><span class="eyebrow">TD Signal · Week ${wk}</span><h1>NFL anytime touchdown predictions</h1>
-  <p class="lede">Every player's chance to score this week, plus prop projections, built from pace, game script, matchups and weather.</p>
-  <div class="sample"><i></i>${LIVE?`Updated ${new Date(META.updated).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. Lines from ${META.oddsSource}.`:"Sample data"}</div></div>
-  ${n?`<a class="card nextko" href="${linkTo("game/"+n.id)}"><span class="nk-t">Next kickoff</span><span class="nk-m">${shield(n.away,20)}${n.away} at ${shield(n.home,20)}${n.home}</span><span class="small">${n.day}, ${n.time}</span>${cd(n,"short")}</a>`:""}
+  const top5=ALL.slice(0,5),maxP=Math.max(.01,...top5.map(x=>x.m.prob));
+  return `<section class="hero">
+    <div class="hero-l">
+      <span class="hero-tag"><i></i>TD Signal${LIVE?` · updated ${new Date(META.updated).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}`:""}</span>
+      <h1><span class="h1wk">Week <b>${wk}</b><span class="slash" aria-hidden="true"></span></span><span class="h1sub">NFL anytime touchdown predictions &amp; picks</span></h1>
+      <div class="hero-meta"><span><b>${count(GAMES.length)}</b>games</span><span><b>${count(ALL.length)}</b>players projected</span><span><b>${count(Math.round(ALL.reduce((a,x)=>a+x.m.prob,0)))}</b>expected scorers</span></div>
+      ${n?`<a class="hero-ko" href="${linkTo("game/"+n.id)}"><span class="nk-t">Next kickoff</span><span class="hk-m">${shield(n.away,22)}${n.away}<em>at</em>${shield(n.home,22)}${n.home}<small>${n.day}, ${n.time}${tvHTML(gKey(n))?" · ":""}<span data-tv="${gKey(n)}">${tvHTML(gKey(n))}</span></small></span>${cd(n,"clock")}</a>`:""}
+    </div>
+    <div class="hero-r">
+      <div class="hr-h"><span class="nk-t">Most likely to score</span><a class="plink" href="${linkTo("td")}">Full board →</a></div>
+      <ol class="toplist">${top5.map((x,i)=>`<li style="--tc:${TEAMS[x.team].c};--d:${120+i*90}ms"><a href="${linkTo("player/"+slug(x.name))}"><span class="tl-r">${i+1}</span>${shield(x.team,24)}<span class="tl-n">${esc(x.name)}<small>${x.pos} · ${x.team} vs ${x.m.opp}</small></span><span class="tl-p">${count(Math.round(x.m.prob*100))}<small>%</small></span><span class="tl-bar"><i style="width:${(x.m.prob/maxP*100).toFixed(1)}%"></i></span></a>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</li>`).join("")}</ol>
+    </div>
+  </section>
   <div class="slatetop">
     <a class="card tplay" href="${linkTo("player/"+slug(a.name))}">
       <div class="tp-h"><span class="eyebrow">Top touchdown play</span>${topPlayRecord()}${trackBtn({player:a.name,team:a.team,market:"Anytime TD"})}</div>
@@ -992,11 +1046,12 @@ function unitsChart(weeks){
 }
 function viewRecord(){
   const D=picksData();
-  if(!D) return `<h1 class="${rv()}" data-ghost="Receipts">My record</h1><div class="card empty ${rv()}" style="margin-top:24px">The first picks of the week are on the way. Every parlay and prop will be graded here automatically.</div>`;
+  if(!D) return `<h1 class="${rv()}" data-ghost="Receipts">TD Signal's record</h1><div class="card empty ${rv()}" style="margin-top:24px">The first picks of the week are on the way. Every parlay and prop will be graded here automatically.</div>`;
   const R=D.record, tot=R.parlay.units+R.prop.units, n=R.parlay.w+R.parlay.l+R.prop.w+R.prop.l;
   const tile=(b,l,c)=>`<div class="card rt ${rv()}"><b class="${c||""}">${b}</b><span>${l}</span></div>`;
-  return `<h1 class="${rv()}" data-ghost="Receipts">My record</h1>
-  <p class="lede ${rv()}">Every parlay and prop of the week, graded automatically from official stats. Picks lock at kickoff and can't be edited after. Wins and losses both stay on the record.${D.sample?" Showing sample picks.":""}</p>
+  return `<div class="pagehead"><span class="eyebrow">The receipts</span><h1>TD Signal's record</h1>
+  <p class="lede">Every pick TD Signal posts: the parlay and prop of the week, plus the Top TD Play. Graded automatically from official stats, locked at kickoff, and wins and losses both stay up.${D.sample?" Showing sample picks.":""}</p>
+  <p class="small">Following your own picks? Tap <b class="trk-i">+</b> on any player and track them on the <a class="plink" href="${linkTo("live")}">Live tab</a>.</p></div>
   <div class="rtiles">
     ${tile(unitsTxt(tot),"Total units",tot>=0?"up":"down")}
     ${tile(recLine(R.parlay),`Parlays, ${unitsTxt(R.parlay.units)}`)}
