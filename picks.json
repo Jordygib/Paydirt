@@ -2,18 +2,78 @@
   "weeks": [
     {
       "season": 2026,
+      "week": 12,
+      "posted": "2026-11-30T10:30:00-06:00",
+      "parlay": {
+        "odds": 123,
+        "units": 1,
+        "legs": [
+          {
+            "player": "Emeka Egbuka",
+            "team": "TB",
+            "market": "Receiving yards",
+            "side": "over",
+            "line": 24.5,
+            "odds": -290
+          },
+          {
+            "player": "Baker Mayfield",
+            "team": "TB",
+            "market": "Passing yards",
+            "side": "over",
+            "line": 149.5,
+            "odds": -470
+          },
+          {
+            "player": "Tetairoa McMillan",
+            "team": "CAR",
+            "market": "Receptions",
+            "side": "over",
+            "line": 3.5,
+            "odds": -260
+          }
+        ]
+      }
+    },
+    {
+      "season": 2026,
       "week": 6,
       "posted": "2026-10-13T12:00:00-04:00",
       "parlay": {
         "odds": 134,
         "units": 4,
         "legs": [
-          { "player": "Justin Herbert", "market": "Passing yards", "side": "over", "line": 149.5, "odds": -380 },
-          { "player": "Woody Marks", "market": "Rushing yards", "side": "over", "line": 39.5, "odds": -215 },
-          { "player": "Brenton Strange", "market": "Receptions", "side": "over", "line": 2.5, "odds": -400 }
+          {
+            "player": "Justin Herbert",
+            "market": "Passing yards",
+            "side": "over",
+            "line": 149.5,
+            "odds": -380
+          },
+          {
+            "player": "Woody Marks",
+            "market": "Rushing yards",
+            "side": "over",
+            "line": 39.5,
+            "odds": -215
+          },
+          {
+            "player": "Brenton Strange",
+            "market": "Receptions",
+            "side": "over",
+            "line": 2.5,
+            "odds": -400
+          }
         ]
       },
-      "prop": { "player": "Jayden Daniels", "market": "Rushing yards", "side": "over", "line": 35.5, "odds": -114, "units": 2 }
+      "prop": {
+        "player": "Jayden Daniels",
+        "market": "Rushing yards",
+        "side": "over",
+        "line": 35.5,
+        "odds": -114,
+        "units": 2
+      }
     }
   ]
 }
