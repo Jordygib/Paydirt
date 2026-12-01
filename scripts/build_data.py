@@ -940,9 +940,16 @@ def grade_leg(leg, ctx):
     pid = ctx["name_id"].get(norm_name(leg.get("player", "")))
     if not pid:
         return "unknown", "player not found"
+    # The final score often lands before the game's play-by-play and snap counts. Grading before they exist would
+    # call a player "did not play" (or give him 0 yards), so wait until the stats for this game are published.
+    if not (ctx["pbp"]["game_id"] == g["game_id"]).any():
+        return "pending", "waiting for official stats"
     st = player_line(ctx["pbp"], g["game_id"], pid)
-    played = st["touched"] > 0 or norm_name(leg.get("player", "")) in ctx["snapped"].get(g["game_id"], set())
+    snap_list = ctx["snapped"].get(g["game_id"])
+    played = st["touched"] > 0 or (snap_list is not None and norm_name(leg.get("player", "")) in snap_list)
     if not played:
+        if not snap_list:
+            return "pending", "waiting for snap counts"
         return "void", "did not play"
     if market == "td":
         return ("win" if st["td"] > 0 else "loss"), f"{int(st['td'])} TD"
@@ -1305,13 +1312,17 @@ def track_top_play(players, games, dvp, calib, prev, sched, pbp, rosters, snaps,
     if snaps is not None and not snaps.empty and "game_id" in snaps.columns:
         for _, r in snaps[pd.to_numeric(snaps.get("offense_snaps", 0), errors="coerce").fillna(0) > 0].iterrows():
             snapped[str(r["game_id"])].add(norm_name(r["player"]))
+    # re-grade every week on every run, so a result can never get stuck on stats that weren't published yet
+    seasons_loaded = set(pd.to_numeric(pbp["season"], errors="coerce").dropna().astype(int))
     for h in hist:
-        if h.get("result") not in (None, "pending"):
+        if h.get("manual") or h["season"] not in seasons_loaded:
             continue
         ctx = dict(sched=sched, season=h["season"], week=h["week"], name_team=name_team, name_id=name_id, pbp=pbp,
                    snapped=snapped)
         status, detail = grade_leg({"player": h["name"], "team": h.get("team"), "market": "Anytime TD"}, ctx)
         if status in ("win", "loss", "void"):
+            if h.get("result") not in (None, "pending", status):
+                log(f"top play week {h['week']} regraded: {h.get('result')} -> {status} ({detail})")
             h["result"], h["detail"] = status, detail
     hist.sort(key=lambda h: (h["season"], h["week"]), reverse=True)
     done = [h for h in hist if h["season"] == season and h.get("result") in ("win", "loss")]
