@@ -243,11 +243,11 @@ details.card>summary{list-style:none;cursor:pointer}
 details.card>summary::-webkit-details-marker{display:none}
 details.card[open]{border-color:var(--line2)}
 .open{padding:4px 18px 18px;border-top:1px solid var(--line);margin-top:2px;padding-top:14px}
-.td-row{display:grid;grid-template-columns:28px minmax(200px,1.2fr) minmax(140px,2fr) 64px;gap:16px;align-items:center;padding:12px 16px}
+.td-row{display:grid;grid-template-columns:28px minmax(200px,1.2fr) minmax(140px,2fr) 64px 30px;gap:16px;align-items:center;padding:12px 16px}
 .rank{font-size:13px;font-weight:800;color:var(--faint);text-align:center}
 .pc{font-size:20px;font-weight:900;text-align:right}
 .pc.hot{color:var(--accent2)}
-.pr-row{display:grid;grid-template-columns:minmax(190px,1.3fr) 1fr 100px 54px 34px 18px;gap:16px;align-items:center;padding:12px 16px}
+.pr-row{display:grid;grid-template-columns:minmax(190px,1.3fr) 1fr 100px 54px 34px 30px 18px;gap:16px;align-items:center;padding:12px 16px}
 .pr-stat{font-weight:700;font-size:14.5px} .pr-stat small,.proj small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
 .proj{font-size:20px;font-weight:900}
 .grade{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;font-weight:900;background:var(--raise)}
@@ -319,7 +319,7 @@ table.snaps .stick{position:sticky;left:0;z-index:1;background:var(--panel)}
 .cond b{font-size:15px} .cond .card>span{font-size:12px;color:var(--muted)}
 .mini{padding:6px 0}
 .mini .mh{display:flex;align-items:center;gap:10px;padding:10px 16px}
-.mini .mr{display:grid;grid-template-columns:minmax(0,1fr) 1fr 52px;gap:12px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.mini .mr{display:grid;grid-template-columns:minmax(0,1fr) 1fr 52px 30px;gap:12px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
 .mini .mr .av{width:32px;height:32px;font-size:14px;border-radius:6px}
 
 /* player page */
@@ -402,6 +402,27 @@ table.snaps .stick{position:sticky;left:0;z-index:1;background:var(--panel)}
 .lb>a.cover{position:absolute;inset:0;z-index:1}
 .tdtag{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;background:var(--accent-soft);color:var(--accent2);border-radius:4px;margin-left:6px;vertical-align:2px}
 
+/* my picks: + buttons, card, toast */
+.trk{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:18px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.trk:hover{border-color:var(--accent);color:var(--accent2)}
+.trk.on{background:var(--accent);border-color:var(--accent);color:#170700;font-size:14px;font-weight:900}
+.trk.big{width:auto;height:36px;display:inline-flex;gap:8px;padding:0 14px 0 12px;border-radius:8px;font-size:17px}
+.trk.big span{font-size:13.5px;font-weight:800}
+.trk.big.on span{color:#170700}
+.trk-i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);font-size:13px;line-height:1;color:var(--ink)}
+.mypicks{border-color:rgba(255,106,43,.4)}
+.mp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.mpadd{max-width:none;margin:10px 0 4px;height:38px}
+.mpadd svg{color:var(--accent2)}
+.mpempty{margin:8px 0 2px}
+.mprm{flex:none;width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--faint);font-size:18px;line-height:1;cursor:pointer}
+.mprm:hover{background:var(--raise);color:var(--loss)}
+.tp-h .trk{margin-left:auto}
+.pc-act{margin-top:14px}
+#toast{position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:9px;background:var(--ink);color:#0A0D12;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast a{color:#C2410C;font-weight:800;margin-left:4px}
+
 /* footer */
 .site-foot{border-top:1px solid var(--line);background:var(--bg)}
 .sf-in{max-width:1120px;margin:0 auto;padding:30px 20px 40px;font-size:13.5px;color:var(--muted)}
@@ -429,9 +450,9 @@ table.snaps .stick{position:sticky;left:0;z-index:1;background:var(--panel)}
   .g-when{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
   .g-when .lsc,.g-when .tvb{margin:0}
   .g-when .lsc small{width:auto}
-  .td-row{grid-template-columns:22px 1fr 56px;gap:10px 12px;padding:11px 13px}
+  .td-row{grid-template-columns:22px 1fr 56px 30px;gap:10px 12px;padding:11px 13px}
   .td-row .fieldcell{grid-column:2/-1;grid-row:2}
-  .pr-row{grid-template-columns:1fr 54px 18px;gap:10px;padding:11px 13px}
+  .pr-row{grid-template-columns:1fr 54px 30px 18px;gap:10px;padding:11px 13px}
   .hide-sm{display:none} .show-sm{display:block}
   .gh-row{grid-template-columns:1fr 1fr}
   .gh .mid{grid-column:1/-1;grid-row:2}
@@ -785,7 +806,7 @@ function viewSlate(){
   ${n?`<a class="card nextko" href="${linkTo("game/"+n.id)}"><span class="nk-t">Next kickoff</span><span class="nk-m">${shield(n.away,20)}${n.away} at ${shield(n.home,20)}${n.home}</span><span class="small">${n.day}, ${n.time}</span>${cd(n,"short")}</a>`:""}
   <div class="slatetop">
     <a class="card tplay" href="${linkTo("player/"+slug(a.name))}">
-      <div class="tp-h"><span class="eyebrow">Top touchdown play</span>${topPlayRecord()}</div>
+      <div class="tp-h"><span class="eyebrow">Top touchdown play</span>${topPlayRecord()}${trackBtn({player:a.name,team:a.team,market:"Anytime TD"})}</div>
       <div class="tp-m">${av(a,true)}<div><span class="tp-name">${a.name}</span><span class="small">${a.pos}, ${TEAMS[a.team].n} vs ${TEAMS[m.opp].n}</span></div><span class="tp-pct">${count(Math.round(m.prob*100))}<small>%</small></span></div>
       ${field(m.prob,true)}
       <div class="facts">
@@ -816,6 +837,7 @@ function tdRow(x,i){const m=x.m;return `<details class="card ${rv()}"><summary c
     <span class="who">${av(x)}<span class="nm">${x.name}<small>${x.pos}, ${x.team} vs ${m.opp}${x.inj?", questionable":""}</small>${x.role?`<small class="role">${esc(x.role)}</small>`:""}</span></span>
     <span class="fieldcell">${field(m.prob)}</span>
     <span class="pc ${m.prob>=.4?"hot":""}">${fmtPct(m.prob)}</span>
+    ${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}
   </summary><div class="open">${tdDetail(x)}<p class="small" style="margin:12px 0 0"><a class="plink" href="${linkTo("player/"+slug(x.name))}">Full ${esc(x.name)} page</a></p></div></details>`}
 function tdDetail(x){const m=x.m;return `
     <div class="pills">
@@ -837,7 +859,7 @@ function tdList(){
 }
 function viewTD(){
   return `<h1 class="${rv()}" data-ghost="End zone">Touchdown model</h1>
-  <p class="lede ${rv()}">Each player's chance to score at least once this week. Tap any player to see the math.</p>
+  <p class="lede ${rv()}">Each player's chance to score at least once this week. Tap a player to see the math, or tap + to track him live on My picks.</p>
   <div class="filters ${rv()}">${searchBox()}<div class="seg" id="posSeg">${["All","QB","RB","WR","TE"].map(p=>`<button data-pos="${p}" class="${tdState.pos===p?"on":""}">${p==="All"?"All":p}</button>`).join("")}</div></div>
   <div class="list" id="listBox" data-kind="td">${tdList()}</div>`;
 }
@@ -856,6 +878,7 @@ function propRow(r){
     <span class="proj hide-sm">${fmtVal(r.proj,r.kind)}<small>${r.diff>=0?"+":""}${Math.round(r.diff*100)}% vs avg</small></span>
     ${ring(r.over)}
     <span class="hide-sm"><span class="grade g-${r.grade}">${r.grade}</span></span>
+    ${trackBtn({player:r.p.name,team:r.p.team,market:r.stat,side:"over",line:r.line})}
     ${chev}
   </summary><div class="open">
     <div class="chain">${chain}</div>
@@ -1102,7 +1125,7 @@ function viewDefense(){
 function viewGame(id){
   const g=GAMES.find(x=>x.id===id); if(!g) return `<div class="empty"><h1>Game not found</h1><p><a href="${linkTo("slate")}">Back to the slate</a></p></div>`;
   const im=wxImpact(g),pa=implied(g,g.away),ph=implied(g,g.home);
-  const side=t=>`<div class="card mini ${rv()}"><div class="mh">${shield(t,40)}<h3>${TEAMS[t].n}</h3></div>${ALL.filter(x=>x.team===t).map(x=>`<div class="mr"><span class="who">${av(x)}<span class="nm"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${x.name}</a><small>${x.pos}</small></span></span>${field(x.m.prob)}<span class="pc ${x.m.prob>=.4?"hot":""}">${fmtPct(x.m.prob)}</span></div>`).join("")}</div>`;
+  const side=t=>`<div class="card mini ${rv()}"><div class="mh">${shield(t,40)}<h3>${TEAMS[t].n}</h3></div>${ALL.filter(x=>x.team===t).map(x=>`<div class="mr"><span class="who">${av(x)}<span class="nm"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${x.name}</a><small>${x.pos}</small></span></span>${field(x.m.prob)}<span class="pc ${x.m.prob>=.4?"hot":""}">${fmtPct(x.m.prob)}</span>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</div>`).join("")}</div>`;
   const ca=teamCtx(g.away);
   const cond=[["stadium",g.st.name,g.st.city||g.st.roof],["grass",g.st.surface,g.st.roof.split(",")[0].split(" (")[0]],
     ["temp",g.wx.indoor?"72°F":g.wx.temp+"°F","Temperature"],["wind",g.wx.indoor?"0 mph":`${g.wx.wind} mph ${g.wx.dir}`,"Wind"],
@@ -1192,6 +1215,63 @@ document.addEventListener("pointermove",e=>{
   const c=e.target.closest(".card"); if(!c) return;
   const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");
 });
+
+
+// ---------- My picks: visitors track any player on the Live page (saved in their own browser) ----------
+const MP_KEY="tdsignal.mypicks";
+let MY=[];
+const mpWeek=()=>({wk:wkNum(),season:META?META.season:0});
+function mpLoad(){try{const v=JSON.parse(localStorage.getItem(MP_KEY)||"[]"),w=mpWeek();MY=Array.isArray(v)?v.filter(x=>x&&x.k&&x.wk===w.wk&&x.season===w.season):[]}catch(e){MY=[]}}
+function mpSave(){try{localStorage.setItem(MP_KEY,JSON.stringify(MY))}catch(e){}}
+const mpKey=l=>[l.player,l.market,l.line??""].join("|");
+const mpHas=k=>MY.some(x=>x.k===k);
+// the + button: l = {player, team, market, side, line}
+function trackBtn(l,big){
+  const k=mpKey(l),on=mpHas(k),what=String(l.market).toLowerCase().includes("anytime")?`${l.player} anytime TD`:`${l.player} ${l.side||"over"} ${l.line} ${String(l.market).toLowerCase()}`;
+  return `<button type="button" class="trk${on?" on":""}${big?" big":""}" data-k="${esc(k)}" data-track="${esc(JSON.stringify({player:l.player,team:l.team||null,market:l.market,side:l.side||null,line:l.line??null}))}" aria-pressed="${on}" aria-label="${on?"Remove":"Add"} ${esc(what)} ${on?"from":"to"} My picks" title="${on?"On My picks (tap to remove)":"Add to My picks"}">${on?"✓":"+"}${big?`<span>${on?"On My picks":"Add to My picks"}</span>`:""}</button>`;
+}
+function mpAdd(l){
+  const k=mpKey(l); if(mpHas(k)) return;
+  MY.push({...l,k,...mpWeek()});mpSave();
+  const what=String(l.market).toLowerCase().includes("anytime")?"anytime TD":`${l.side||"over"} ${l.line} ${String(l.market).toLowerCase()}`;
+  toast(`<b>${esc(l.player)}</b> ${esc(what)} added. ${currentRoute()==="live"?"":`<a href="${linkTo("live")}">Track it live</a>`}`);
+}
+function mpRemove(k){MY=MY.filter(x=>x.k!==k);mpSave()}
+function mpRefresh(){
+  document.querySelectorAll(".trk[data-k]").forEach(b=>{const on=mpHas(b.dataset.k),big=b.classList.contains("big");
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.title=on?"On My picks (tap to remove)":"Add to My picks";
+    b.innerHTML=(on?"✓":"+")+(big?`<span>${on?"On My picks":"Add to My picks"}</span>`:"")});
+  document.querySelectorAll(".mpcount").forEach(el=>el.textContent=MY.length?String(MY.length):"");
+  if(document.getElementById("liveBox")) liveApply();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-track],[data-untrack]"); if(!b) return;
+  e.preventDefault();e.stopPropagation();       // don't open the row or follow the card's link
+  if(b.dataset.untrack) mpRemove(b.dataset.untrack);
+  else{const l=JSON.parse(b.dataset.track),k=mpKey(l);if(mpHas(k)) mpRemove(k); else mpAdd(l)}
+  mpRefresh();
+},true);
+window.addEventListener("storage",e=>{if(e.key===MP_KEY){mpLoad();mpRefresh()}});
+function toast(html){
+  let t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}
+  t.innerHTML=html;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200);
+}
+function myPicksCard(){
+  const rows=MY.map(l=>sweatRow(l,"",`<button type="button" class="mprm" data-untrack="${esc(l.k)}" aria-label="Remove ${esc(l.player)}">×</button>`)).join("");
+  return `<div class="card swc mypicks"><div class="mp-h"><span class="nk-t">My picks</span>${MY.length?`<span class="small">${MY.length} tracking</span>`:""}</div>
+    <label class="search mpadd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="mpq" list="mpList" placeholder="Add any player's anytime TD" autocomplete="off" aria-label="Add a player to My picks"></label>
+    <datalist id="mpList">${ALL.map(x=>`<option value="${esc(x.name)}">${x.pos}, ${x.team} · ${fmtPct(x.m.prob)} TD</option>`).join("")}</datalist>
+    ${rows?`<ul class="legs">${rows}</ul>`:`<p class="small mpempty">Tap <b class="trk-i">+</b> next to any player on TD odds, Props or a game page, or search above, and he'll be tracked here live.</p>`}
+  </div>`;
+}
+function bindMyPicks(){
+  const q=document.getElementById("mpq"); if(!q) return;
+  const tryAdd=()=>{const v=qnorm(q.value).trim();if(!v)return;const x=ALL.find(p=>qnorm(p.name)===v);if(!x)return;
+    mpAdd({player:x.name,team:x.team,market:"Anytime TD"});q.value="";q.blur();mpRefresh()};
+  q.addEventListener("change",tryAdd);q.addEventListener("input",()=>{if(ALL.some(p=>qnorm(p.name)===qnorm(q.value).trim()))tryAdd()});
+  q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=qnorm(q.value).trim();const x=v&&ALL.find(p=>qnorm(p.name).includes(v));if(x){q.value=x.name;tryAdd()}}});
+}
 
 
 // ---------- Game day: live scores, where to watch, scoring feed ----------
@@ -1302,7 +1382,8 @@ function liveApply(){
   const on=Object.values(LV.games).some(g=>g.state==="in");
   document.querySelectorAll('a[data-r="live"]').forEach(a=>a.classList.toggle("islive",on));
   const box=document.getElementById("liveBox");
-  if(box){box.innerHTML=liveBody();bindLive();tickCountdowns()}
+  const typing=document.activeElement&&document.activeElement.id==="mpq";   // don't redraw under someone typing
+  if(box&&!typing){box.innerHTML=liveBody();bindLive();tickCountdowns()}
 }
 function stripHTML(){
   if(!GAMES||!GAMES.length) return "";
@@ -1352,9 +1433,9 @@ function sweat(l){
   return {s:done?"win":"live",d:done?`${cur} ${sk[1]}`:txt,bar:Math.min(1,cur/line)};
 }
 const SW_ICON={...STAT_ICON,live:'<span class="lgs pend">●</span>'};
-function sweatRow(l,label){
+function sweatRow(l,label,extra){
   const r=sweat(l);
-  return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt">${label?`<em class="swl">${label}</em>`:""}${legText(l)}<small>${esc(r.d||"")}</small>${r.bar!=null?`<span class="swbar"><i style="width:${(r.bar*100).toFixed(0)}%"></i></span>`:""}</span>${l.odds!=null?`<span class="lo">${fmtOdds(+l.odds)}</span>`:""}</li>`;
+  return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt">${label?`<em class="swl">${label}</em>`:""}${legText(l)}<small>${esc(r.d||"")}</small>${r.bar!=null?`<span class="swbar"><i style="width:${(r.bar*100).toFixed(0)}%"></i></span>`:""}</span>${l.odds!=null?`<span class="lo">${fmtOdds(+l.odds)}</span>`:""}${extra||""}</li>`;
 }
 function clipLink(e){
   const last=e.name.split(" ").filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop()||e.name,g=LV.games[e.g]||{};
@@ -1391,7 +1472,7 @@ function gameCard(g){
 function liveBody(){
   if(!LV.ok) return `<div class="card empty">${LV.err?"Live scores aren't available right now. Check back in a few minutes.":"Loading live scores…"}</div>`;
   const gs=Object.values(LV.games),live=gs.filter(g=>g.state==="in").length,n=nextGame();
-  const status=`<div class="sample"><i${live?' style="background:var(--live)"':""}></i>${live?`<b>${live} game${live>1?"s":""} on now</b>. Updates every 30 seconds.`:"No games on right now."}${!live&&n?` Next kickoff: <b>${n.away} at ${n.home}</b>, ${cd(n,"short")}.`:""}</div>`;
+  const status=`<div class="sample"><i${live?' style="background:var(--live)"':""}></i>${live?`<b>${live} game${live>1?"s":""} on now</b>. Updates every 30 seconds.`:"No games on right now."}${!live&&n?` Next kickoff: <b>${n.away} at ${n.home}</b> · ${cd(n,"short")}`:""}</div>`;
   const byState=s=>GAMES.filter(g=>{const l=LV.games[gKey(g)];return (l?l.state:"pre")===s});
   const onNow=byState("in");
   // scoring feed
@@ -1404,7 +1485,7 @@ function liveBody(){
   if(w&&w.parlay) sw+=w.parlay.legs.map((l,i)=>sweatRow(l,i?"":`Parlay ${fmtOdds(+w.parlay.odds)}`)).join("");
   if(w&&w.prop) sw+=sweatRow(w.prop,"Prop of the week");
   const top=ALL.slice(0,10).map(x=>{const r=sweat({player:x.name,team:x.team,market:"Anytime TD"});
-    return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${esc(x.name)}</a> <em>${fmtPct(x.m.prob)}</em><small>${x.team}. ${esc(r.d||"")}</small></span></li>`}).join("");
+    return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${esc(x.name)}</a> <em>${fmtPct(x.m.prob)}</em><small>${x.team}. ${esc(r.d||"")}</small></span>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</li>`}).join("");
   const order=[...byState("in"),...byState("pre"),...byState("post")];
   return `${status}
   ${onNow.length?`<h2>On now</h2><div class="onnow">${onNow.map(gameCard).join("")}</div>`:""}
@@ -1413,7 +1494,8 @@ function liveBody(){
       <div class="feedbar"><div class="seg" id="feedSeg">${[["all","Everything"],["td","Touchdowns"]].map(([k,l])=>`<button data-k="${k}" class="${feedState.kind===k?"on":""}">${l}</button>`).join("")}</div><span class="small">Newest first</span></div>
       ${feed}</div></div>
     <div class="side"><h2>Your picks</h2>
-      <div class="card swc"><div class="nk-t">Sweat board</div><ul class="legs">${sw}</ul></div>
+      ${myPicksCard()}
+      <div class="card swc"><div class="nk-t">TD Signal picks</div><ul class="legs">${sw}</ul></div>
       <div class="card swc"><div class="nk-t">Model's top 10 TD picks</div><ul class="legs">${top}</ul></div>
       ${bookCTA()}
     </div>
@@ -1422,6 +1504,7 @@ function liveBody(){
   <p class="small" style="margin-top:14px">Scores from ESPN, which can run a little behind the broadcast. Clips post to the NFL's YouTube channel a few minutes after each play. Local CBS and FOX games depend on your market. Pick results here are unofficial until the daily update grades them.</p>`;
 }
 function bindLive(){
+  bindMyPicks();
   document.querySelectorAll("#feedSeg button").forEach(b=>b.onclick=()=>{feedState.kind=b.dataset.k;feedState.n=25;liveApply()});
   const m=document.getElementById("feedMore"); if(m) m.onclick=()=>{feedState.n+=25;liveApply()};
 }
@@ -1540,6 +1623,7 @@ function viewPlayer(s){
       <div class="f-pct">${count(Math.round(m.prob*100))}<small>%</small></div>
     </div>
     <div style="width:100%">${field(m.prob,true)}</div>
+    <div class="pc-act">${trackBtn({player:x.name,team:x.team,market:"Anytime TD"},true)}</div>
   </div>
   <p class="lede ${rv()}" style="max-width:75ch">${x.name} has a <b>${fmtPct(m.prob)}</b> chance to score a touchdown against ${opp} in Week ${wk}, the ${rank}${["th","st","nd","rd"][(rank%100>10&&rank%100<14)?0:Math.min(rank%10,4)%4]||"th"} highest on this week's board. ${TEAMS[x.team].n} are projected for ${f1(m.pts)} points ${wxLine}.${propLine?` The model projects ${propLine}.`:""}</p>
   <h2 class="${rv()}">Touchdown breakdown</h2>
@@ -1600,6 +1684,7 @@ async function loadLive(){
 }
 async function boot(){
   LIVE=await loadLive();
+  mpLoad();
   ALL=P.map(p=>({...p,m:tdModel(p)})).sort((a,b)=>b.m.prob-a.m.prob);
   PROPS=P.flatMap(propsFor);
   document.getElementById("strip").innerHTML=stripHTML();
