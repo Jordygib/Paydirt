@@ -490,6 +490,76 @@ def merge_injuries(injuries, espn, pt):
     return {"out": out_ids, "q": q}
 
 
+def red_zone(use, rosters, season):
+    """Red zone and goal-line usage this season: carries inside the 20 and the 5, targets inside the 20 and the 10,
+    red zone TDs, each player's share of his team's red zone opportunities, and the trend over the last three games.
+    Opportunity this close to the end zone is the single best predictor of touchdowns."""
+    d = use[(use["season"] == season) & use["yardline_100"].notna()]
+    d = d[d["yardline_100"] <= 20]
+    if d.empty:
+        return None
+    rush = d[(d["rush_attempt"] == 1) & d["rusher_player_id"].notna()]
+    tgt = d[(d["pass_attempt"] == 1) & d["receiver_player_id"].notna()]
+    team_opp = rush.groupby("posteam").size().add(tgt.groupby("posteam").size(), fill_value=0)
+    team_car = rush.groupby("posteam").size()
+    team_tgt = tgt.groupby("posteam").size()
+    last3 = {t: g.drop_duplicates("game_id").sort_values("week")["game_id"].tail(3).tolist()
+             for t, g in use[use["season"] == season].groupby("posteam")}
+    ros = rosters.drop_duplicates("gsis_id").set_index("gsis_id")
+    rows = defaultdict(lambda: dict(rzCar=0, glCar=0, rzTgt=0, i10Tgt=0, rzTd=0, l3=0, games=set()))
+    for pid, team, gid, y, td in zip(rush["rusher_player_id"], rush["posteam"], rush["game_id"], rush["yardline_100"], rush["rush_touchdown"].fillna(0)):
+        r = rows[(pid, team)]; r["rzCar"] += 1; r["glCar"] += int(y <= 5); r["rzTd"] += int(td); r["games"].add(gid)
+        r["l3"] += int(gid in last3.get(team, []))
+    for pid, team, gid, y, td in zip(tgt["receiver_player_id"], tgt["posteam"], tgt["game_id"], tgt["yardline_100"], tgt["pass_touchdown"].fillna(0)):
+        r = rows[(pid, team)]; r["rzTgt"] += 1; r["i10Tgt"] += int(y <= 10); r["rzTd"] += int(td); r["games"].add(gid)
+        r["l3"] += int(gid in last3.get(team, []))
+    t3 = {t: int(rush[(rush["posteam"] == t) & rush["game_id"].isin(g)].shape[0] + tgt[(tgt["posteam"] == t) & tgt["game_id"].isin(g)].shape[0])
+          for t, g in last3.items()}
+    out = []
+    for (pid, team), r in rows.items():
+        if pid not in ros.index:
+            continue
+        info = ros.loc[pid]
+        pos = str(info.get("position", ""))
+        if pos not in {"QB", "RB", "WR", "TE"} or str(info.get("team", team)) != team:
+            continue
+        opp = r["rzCar"] + r["rzTgt"]
+        if opp < 3:
+            continue
+        share = opp / max(team_opp.get(team, 0), 1)
+        share3 = r["l3"] / max(t3.get(team, 0), 1)
+        out.append(dict(name=str(info.get("full_name")), team=team, pos=pos, rzCar=r["rzCar"], glCar=r["glCar"],
+                        rzTgt=r["rzTgt"], i10Tgt=r["i10Tgt"], rzTd=r["rzTd"],
+                        carShare=r1(r["rzCar"] / max(team_car.get(team, 0), 1), 3),
+                        tgtShare=r1(r["rzTgt"] / max(team_tgt.get(team, 0), 1), 3),
+                        share=r1(share, 3), share3=r1(share3, 3), games=len(r["games"])))
+    out.sort(key=lambda x: -(x["rzCar"] + x["rzTgt"]))
+    log("red zone usage for", len(out), "players")
+    return out[:260]
+
+
+def espn_broadcasts(season, week):
+    """TV network for each game this week, so game pages can say where to watch (search engines read this)."""
+    try:
+        r = requests.get("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+                         params={"seasontype": 2, "week": week, "dates": season}, headers=UA, timeout=30)
+        r.raise_for_status()
+        out = {}
+        for e in r.json().get("events", []):
+            c = e["competitions"][0]
+            tm = {x["homeAway"]: ESPN_TEAM_FIX.get(x["team"]["abbreviation"], x["team"]["abbreviation"]) for x in c["competitors"]}
+            names = []
+            for b in c.get("broadcasts", []):
+                for n in b.get("names", []):
+                    if n not in names:
+                        names.append(n)
+            out[(tm.get("away"), tm.get("home"))] = names
+        return out
+    except Exception as e:
+        log("ESPN broadcasts unavailable:", e)
+        return {}
+
+
 def short_name(n):
     parts = str(n).split()
     return f"{parts[0][0]}. {' '.join(parts[1:])}" if len(parts) > 1 else str(n)
@@ -1405,6 +1475,7 @@ def main():
         props = player_props(upcoming_ids, remaining) or props
 
     out_games, teams_playing = [], []
+    tv = espn_broadcasts(season, week)
     for _, g in games.iterrows():
         a, h = g["away_team"], g["home_team"]
         kick = kickoff_utc(g)
@@ -1430,6 +1501,7 @@ def main():
             st=dict(name=str(g.get("stadium") or "Stadium"), city="", roof=roof, surface=surface,
                     note="Neutral-site game." if neutral else ""),
             wx=game_weather(h, neutral, kick),
+            tv=tv.get((a, h), []),
         ))
         teams_playing += [a, h]
 
@@ -1466,6 +1538,7 @@ def main():
         PROPLINES=prop_out,
         SNAPS=build_snaps(snaps, season),
         CALIB=calib,
+        RZ=red_zone(use, rosters, season),
         PICKS=grade_picks(load_picks(), prev, sched, pbp, rosters, snaps, season, now),
         TOPPLAY=safe_top_play(players, out_games, dvp, calib, prev, sched, pbp, rosters, snaps, season, int(week), now),
     )

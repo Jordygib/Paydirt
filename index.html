@@ -602,6 +602,27 @@ main{overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* view tabs, red zone table, game preview */
+.viewtabs{display:flex;gap:4px;margin:4px 0 2px;border-bottom:1px solid var(--line)}
+.viewtabs a{position:relative;padding:9px 14px;font-weight:700;font-size:14.5px;color:var(--muted);text-decoration:none}
+.viewtabs a:hover{color:var(--ink)}
+.viewtabs a.on{color:var(--ink)}
+.viewtabs a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+table.rz td{vertical-align:middle}
+table.rz .stick{min-width:200px}
+.rzbar{display:inline-block;vertical-align:middle;width:110px;height:7px;margin-right:9px;background:var(--raise);border-radius:4px;overflow:hidden}
+.rzbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3A4655,var(--accent))}
+.rzpct{font-weight:800}
+.preview{padding:22px 24px;margin-top:14px}
+.preview h1{font-size:clamp(26px,3.6vw,36px);margin:2px 0 12px}
+.preview p{margin:0 0 10px;max-width:80ch;color:#C9D2DC;line-height:1.65}
+.preview .pl{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.faq>div{background:var(--panel2);border-radius:8px;padding:11px 13px}
+.faq dt{font-weight:800;font-size:14px;margin-bottom:4px}
+.faq dd{margin:0;font-size:13.5px;color:var(--muted)}
+@media (max-width:760px){.faq{grid-template-columns:1fr}.preview{padding:18px 16px}}
+
 /* ---------- accent balance: green = brand, good and tappable; white = numbers; gold = odds and prices ---------- */
 :root{--gold:#F0C45C;--label:#A9B4C2}
 .eyebrow,.nk-t,.hero-tag,.hr-h .nk-t,.sw .swl,.bet-t{color:var(--label)}
@@ -669,13 +690,13 @@ main{overflow-x:clip}
   <div class="sf-in">
     <div class="sf-brand">TD<b>SIGNAL</b></div>
     <p><strong>TD Signal (tdsignal.app) is a free NFL anytime touchdown prediction and player prop site.</strong> TD Signal estimates each player's chance to score from red-zone usage, game script, defensive matchups, and weather, then builds passing, rushing, and receiving projections step by step. Snap counts, defense-versus-position rankings, kickoff weather, and a fully graded record of our weekly parlay and prop picks are updated daily throughout the NFL season.</p>
-    <nav class="sf-nav" id="footNav"><a href="/" data-r="slate">Week slate</a><a href="/live/" data-r="live">Live scores</a><a href="/td-model/" data-r="td">Anytime TD odds</a><a href="/props/" data-r="props">Player props</a><a href="/snap-counts/" data-r="snaps">Snap counts</a><a href="/defenses/" data-r="defense">Defense vs position</a><a href="/record/" data-r="record">TD Signal record</a><a href="/how-it-works/" data-r="method">How it works</a></nav>
+    <nav class="sf-nav" id="footNav"><a href="/" data-r="slate">Week slate</a><a href="/live/" data-r="live">Live scores</a><a href="/td-model/" data-r="td">Anytime TD odds</a><a href="/red-zone/" data-r="rz">Red zone usage</a><a href="/props/" data-r="props">Player props</a><a href="/snap-counts/" data-r="snaps">Snap counts</a><a href="/defenses/" data-r="defense">Defense vs position</a><a href="/record/" data-r="record">TD Signal record</a><a href="/how-it-works/" data-r="method">How it works</a></nav>
     <p class="sf-legal">For entertainment and information only. Must be 21+ to bet. Gambling problem? Call 1-800-GAMBLER. TD Signal is not affiliated with the NFL or any team.</p>
   </div>
 </footer>
 <script>
 // ---------- Sample data ----------
-let META=null,PROPLINES={},LIVE=false,SNAPS=null,PICKS=null,CALIB=null,TOPPLAY=null;
+let META=null,PROPLINES={},LIVE=false,SNAPS=null,PICKS=null,CALIB=null,TOPPLAY=null,RZ=null;
 let TEAMS={
  BUF:{n:"Buffalo Bills",c:"#2F6BFF"},KC:{n:"Kansas City Chiefs",c:"#E31837"},DET:{n:"Detroit Lions",c:"#0076B6"},
  GB:{n:"Green Bay Packers",c:"#FFB612"},PHI:{n:"Philadelphia Eagles",c:"#1FA39B"},DAL:{n:"Dallas Cowboys",c:"#869397"},
@@ -1039,8 +1060,9 @@ function tdList(){
   return list.length?list.map(tdRow).join(""):emptyMsg();
 }
 function viewTD(){
-  return `<h1 class="${rv()}" data-ghost="End zone">Touchdown model</h1>
-  <p class="lede ${rv()}">Each player's chance to score at least once this week. Tap a player to see the math, or tap + to track him live on My picks.</p>
+  return `<div class="pagehead"><span class="eyebrow">Week ${wkNum()} · TD model</span><h1>NFL anytime touchdown odds &amp; predictions</h1>
+  <p class="lede">Each player's chance to score at least once this week. Tap a player to see the math, or tap + to track him live on My picks.</p></div>
+  ${tdTabs("td")}
   <div class="filters ${rv()}">${searchBox()}<div class="seg" id="posSeg">${["All","QB","RB","WR","TE"].map(p=>`<button data-pos="${p}" class="${tdState.pos===p?"on":""}">${p==="All"?"All":p}</button>`).join("")}</div></div>
   <div class="list" id="listBox" data-kind="td">${tdList()}</div>`;
 }
@@ -1075,7 +1097,7 @@ function propList(){
 }
 function viewProps(){
   const stats=["All","Passing yards","Rushing yards","Receptions","Receiving yards"];
-  return `<h1 class="${rv()}" data-ghost="Overs">Player props</h1>
+  return `<h1 class="${rv()}" data-ghost="Overs">NFL player prop projections</h1>
   <p class="lede ${rv()}">Every projection is built step by step: pace, game script, volume, efficiency, then defense, weather, venue, and role. The ring is his chance to go over the sportsbook line, or the line nearest his season average when no book line is posted. Tap a prop to see every step.</p>
   <div class="legend"><span><i class="lg-good"></i>Likely over (55%+)</span><span><i class="lg-flip"></i>Coin flip (45-55%)</span><span><i class="lg-bad"></i>Likely under (below 45%)</span></div>
   <div class="filters ${rv()}">
@@ -1272,7 +1294,7 @@ function snapTable(S){
   </tbody></table></div>`;
 }
 function viewSnaps(){
-  if(LIVE&&!SNAPS) return `<h1 class="${rv()}" data-ghost="Usage">Snap counts</h1>
+  if(LIVE&&!SNAPS) return `<h1 class="${rv()}" data-ghost="Usage">NFL snap counts by team</h1>
   <div class="card empty ${rv()}" style="margin-top:24px;padding:50px 20px">Snap counts arrive with the next data update. Check back after this morning's refresh.</div>`;
   const S=SNAPS||sampleSnaps();
   const teams=Object.keys(S.teams).sort();
@@ -1280,7 +1302,7 @@ function viewSnaps(){
   const posList=snapState.side==="O"?["All","QB","RB","WR","TE","OL"]:["All","DL","LB","DB"];
   if(!posList.includes(snapState.pos)) snapState.pos="All";
   const last=S.weeks[S.weeks.length-1];
-  return `<h1 class="${rv()}" data-ghost="Usage">Snap counts</h1>
+  return `<h1 class="${rv()}" data-ghost="Usage">NFL snap counts by team</h1>
   <p class="lede ${rv()}">Every player's share of his team's snaps, week by week. Rising snap shares are often the first sign of a bigger role, before the stats catch up. Updated through Week ${last}.${S.sample?" Showing sample data.":""}</p>
   <div class="teampick ${rv()}" id="teamPick">${teams.map(t=>`<button data-team="${t}" class="${snapState.team===t?"on":""}" title="${(TEAMS[t]||{}).n||t}">${TEAMS[t]?shield(t,30):""}<span>${t}</span></button>`).join("")}</div>
   <div class="filters ${rv()}">${searchBox()}
@@ -1300,7 +1322,7 @@ function viewDefense(){
     teams.sort((a,b)=>defSort.key==="name"?dir*v(a).localeCompare(v(b)):dir*(v(a)-v(b))||TEAMS[a].n.localeCompare(TEAMS[b].n));
   }
   const label=defSort.key&&defSort.key!=="name"?` Sorted by ${DEF_COLS.find(c=>c[0]===defSort.key)[1].toLowerCase()}, ${defSort.dir==="best"?"best to worst":"worst to best"}.`:"";
-  return `<h1 class="${rv()}" data-ghost="Matchups">Defenses</h1>
+  return `<h1 class="${rv()}" data-ghost="Matchups">NFL defense vs position rankings</h1>
   <p class="lede ${rv()}">Touchdowns allowed to each position versus league average. Orange is a soft spot to attack, blue a defense to avoid. Yardage ranks run from 1 (stingiest) to 32. Click any column to sort best to worst, and click again for worst to best.<span style="color:var(--accent2)">${label}</span></p>
   <div style="margin-top:24px">${defTable(teams,true)}</div>`;
 }
@@ -1321,6 +1343,7 @@ function viewGame(id){
       <div class="side-t h">${shield(g.home,92,true)}<span class="ab">${g.home}</span><span class="full">${TEAMS[g.home].n}</span><span class="pt">${count(ph,1)}<small>projected</small></span></div>
     </div>
   </div>
+  ${gamePreview(g)}
   <div class="cond">${cond.map(([i,b,s])=>`<div class="card ${rv()}">${icon(i)}<b>${b}</b><span>${s}</span></div>`).join("")}</div>
   <p class="note ${rv()}">${wxExplain(g)} ${g.st.note}</p>
   <h2 class="${rv()}">Touchdown chances</h2>
@@ -1332,7 +1355,7 @@ function viewGame(id){
 }
 
 function viewMethod(){
-  return `<h1 class="${rv()}" data-ghost="Playbook">How it works</h1>
+  return `<h1 class="${rv()}" data-ghost="Playbook">How the TD Signal model works</h1>
   <p class="lede ${rv()}">Every number on TD Signal comes from a chain of simple, visible steps. Here's the math behind both models.</p>
   <h2 class="${rv()}">Touchdown model</h2>
   <div class="formula ${rv()}">Expected TDs = team TDs × player share × defense × weather × usage trend</div>
@@ -1398,6 +1421,103 @@ document.addEventListener("pointermove",e=>{
   const c=e.target.closest(".card"); if(!c) return;
   const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");
 });
+
+
+// ---------- Red zone usage (a view inside the TD odds tab) ----------
+let rzState={pos:"All",sort:"share"};
+const nick=t=>{const n=(TEAMS[t]||{}).n||t;return n.split(" ").pop()};
+const rzFor=name=>(RZ||[]).find(x=>x.name===name);
+const pctTxt=v=>`${Math.round((v||0)*100)}%`;
+function tdTabs(active){
+  return `<nav class="viewtabs" aria-label="Touchdown views"><a href="${linkTo("td")}" class="${active==="td"?"on":""}">TD chances</a><a href="${linkTo("rz")}" class="${active==="rz"?"on":""}">Red zone usage</a></nav>`;
+}
+function rzTrend(x){const d=(x.share3||0)-(x.share||0);return d>=.05?`<span class="trend up">▲ ${pctTxt(x.share3)}</span>`:d<=-.05?`<span class="trend down">▼ ${pctTxt(x.share3)}</span>`:`<span class="trend">● ${pctTxt(x.share3)}</span>`}
+function rzTable(){
+  if(!RZ||!RZ.length) return `<div class="card empty">Red zone usage arrives with the next daily update.</div>`;
+  let list=RZ.filter(x=>(rzState.pos==="All"||x.pos===rzState.pos)&&matchQ(x));
+  const key={share:x=>x.share,gl:x=>x.glCar,tgt:x=>x.i10Tgt,trend:x=>(x.share3||0)-(x.share||0),td:x=>x.rzTd}[rzState.sort];
+  list=[...list].sort((a,b)=>key(b)-key(a)||b.share-a.share).slice(0,120);
+  if(!list.length) return emptyMsg();
+  const max=Math.max(.01,...list.map(x=>x.share));
+  return `<div class="card scroll"><table class="rz"><thead><tr><th class="stick">Player</th><th>Share of team red zone looks</th><th class="c">Last 3 games</th><th class="r">Carries inside 20</th><th class="r">Inside 5</th><th class="r">Targets inside 20</th><th class="r">Inside 10</th><th class="r">Red zone TDs</th><th class="r">TD chance this week</th><th></th></tr></thead><tbody>
+  ${list.map(x=>{const p=ALL.find(q=>q.name===x.name&&q.team===x.team);
+    return `<tr><td class="stick"><span class="snm">${shield(x.team,22)}<span>${p?`<a class="pl" href="${linkTo("player/"+slug(x.name))}">${esc(x.name)}</a>`:esc(x.name)}<small>${x.pos}, ${x.team}</small></span></span></td>
+    <td><span class="rzbar"><i style="width:${(x.share/max*100).toFixed(0)}%"></i></span><b class="rzpct">${pctTxt(x.share)}</b></td>
+    <td class="c">${rzTrend(x)}</td><td class="r num">${x.rzCar}</td><td class="r num">${x.glCar}</td><td class="r num">${x.rzTgt}</td><td class="r num">${x.i10Tgt}</td><td class="r num">${x.rzTd}</td>
+    <td class="r num">${p?fmtPct(p.m.prob):'<span class="muted">Not playing</span>'}</td><td>${p?trackBtn({player:p.name,team:p.team,market:"Anytime TD"}):""}</td></tr>`}).join("")}
+  </tbody></table></div>`;
+}
+function viewRZ(){
+  return `<div class="pagehead"><span class="eyebrow">Week ${wkNum()} · Red zone</span><h1>NFL red zone usage &amp; goal-line carries</h1>
+  <p class="lede">Who gets the ball when a touchdown is on the line: carries inside the 20 and the 5, targets inside the 20 and the 10, and each player's share of his team's red zone looks this season. A rising share over the last three games is often the earliest sign of more touchdowns to come.</p></div>
+  ${tdTabs("rz")}
+  <div class="filters">${searchBox()}
+    <div class="seg" id="rzPos">${["All","QB","RB","WR","TE"].map(p=>`<button data-rp="${p}" class="${rzState.pos===p?"on":""}">${p}</button>`).join("")}</div>
+    <div class="seg" id="rzSort">${[["share","Red zone share"],["gl","Goal-line carries"],["tgt","Targets inside 10"],["trend","Trending up"],["td","Red zone TDs"]].map(([k,l])=>`<button data-rs="${k}" class="${rzState.sort===k?"on":""}">${l}</button>`).join("")}</div>
+  </div>
+  <div id="listBox" data-kind="rz">${rzTable()}</div>
+  <p class="small" style="margin-top:12px">Season totals through the latest completed week. "Last 3 games" is his share of team red zone carries and targets in the team's three most recent games.</p>`;
+}
+function rzPlayerSection(x){
+  const r=rzFor(x.name); if(!r) return "";
+  const d=(r.share3||0)-(r.share||0);
+  return `<h2>Red zone usage</h2><div class="card" style="padding:16px 18px"><div class="pills">
+    <div class="pill"><b>${pctTxt(r.share)}</b><span>Share of ${nick(x.team)} red zone looks</span></div>
+    <div class="pill ${d>=.05?"up":d<=-.05?"down":""}"><b>${pctTxt(r.share3)}</b><span>Last 3 games</span></div>
+    <div class="pill"><b>${r.rzCar}</b><span>Carries inside 20 (${r.glCar} inside 5)</span></div>
+    <div class="pill"><b>${r.rzTgt}</b><span>Targets inside 20 (${r.i10Tgt} inside 10)</span></div>
+    <div class="pill"><b>${r.rzTd}</b><span>Red zone TDs this season</span></div></div>
+    <p class="small" style="margin:12px 0 0">${esc(x.name)} has handled ${pctTxt(r.share)} of the ${TEAMS[x.team].n}' carries and targets inside the 20 this season${Math.abs(d)>=.05?`, and ${d>0?"more":"less"} (${pctTxt(r.share3)}) over the last three games`:""}. <a class="plink" href="${linkTo("rz")}">See the full red zone leaderboard</a></p></div>`;
+}
+
+// ---------- Game preview: written summary at the top of every game page (read by search engines) ----------
+function gamePreview(g){
+  const A=TEAMS[g.away].n,H=TEAMS[g.home].n,an=nick(g.away),hn=nick(g.home),pa=implied(g,g.away),ph=implied(g,g.home);
+  const tv=(g.tv&&g.tv.length)?g.tv.join(" and "):(LV.games[gKey(g)]&&LV.games[gKey(g)].tv.join(" and "))||"";
+  const sp=+g.spread||0,fav=sp<0?H:sp>0?A:null;
+  const line=fav?`The ${fav} are ${Math.abs(sp)}-point favorites with a total of ${g.total}`:`The game is a pick'em with a total of ${g.total}`;
+  const p1=`The ${H} host the ${A} at ${esc(g.st.name)} on ${g.day} at ${g.time}${tv?`, on ${esc(tv)}`:""}. ${line}, which projects ${g.away} for ${f1(pa)} points and ${g.home} for ${f1(ph)}.`;
+  const top=ALL.filter(x=>x.m.g===g).slice(0,3);
+  const why=x=>{const r=rzFor(x.name),dv=DEF[x.m.opp]?DEF[x.m.opp][defKey(x.pos)]:1,bits=[];
+    if(r&&r.share>=.15) bits.push(`${pctTxt(r.share)} of the ${nick(x.team)}' red zone looks${x.pos==="RB"&&r.glCar>=5?` and ${r.glCar} goal-line carries`:""}`);
+    if(dv>=1.08) bits.push(`a ${nick(x.m.opp)} defense that has allowed ${Math.round((dv-1)*100)}% more touchdowns than average to ${x.pos}s`);
+    else if(dv<=.92) bits.push(`even against a ${nick(x.m.opp)} defense that has allowed ${Math.round((1-dv)*100)}% fewer touchdowns than average to ${x.pos}s`);
+    return bits.length?` (${bits.join(", ")})`:""};
+  const link=x=>`<a class="pl" href="${linkTo("player/"+slug(x.name))}">${esc(x.name)}</a>`;
+  const p2=top.length?`The most likely touchdown scorer is ${link(top[0])} at ${fmtPct(top[0].m.prob)}${why(top[0])}.${top[1]?` ${link(top[1])} follows at ${fmtPct(top[1].m.prob)}${why(top[1])}`:""}${top[2]?`, then ${link(top[2])} at ${fmtPct(top[2].m.prob)}.`:"."}`:"";
+  const good=PROPS.filter(r=>r.c.g===g&&r.over>=.55).sort((a,b)=>b.over-a.over).slice(0,2);
+  const p3=`${wxExplain(g)}${good.length?` Among the props, the model likes ${good.map(r=>`${esc(r.p.name)} over ${r.line} ${r.stat.toLowerCase()} (${fmtPct(r.over)})`).join(" and ")}.`:""}`;
+  const faq=[
+    [`Who is most likely to score a touchdown in ${an} vs ${hn}?`,top.length?`${top.map(x=>`${x.name} (${fmtPct(x.m.prob)})`).join(", ")}, per TD Signal's model.`:"Projections post with the next daily update."],
+    [`What channel is ${an} vs ${hn} on?`,tv?`${tv}, ${g.day} at ${g.time}. Local CBS and FOX games depend on your market.`:`The channel posts closer to kickoff (${g.day}, ${g.time}).`],
+    [`What is the spread and over/under for ${an} vs ${hn}?`,`${fav?`${fav} by ${Math.abs(sp)}`:"Pick'em"}, total ${g.total}. Projected score: ${g.away} ${f1(pa)}, ${g.home} ${f1(ph)}.`]];
+  return `<section class="card preview">
+    <span class="eyebrow">Week ${wkNum()} preview</span>
+    <h1>${an} vs ${hn} anytime TD picks &amp; prediction</h1>
+    <p>${p1}</p>${p2?`<p>${p2}</p>`:""}<p>${p3}</p>
+    <dl class="faq">${faq.map(([q,a])=>`<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("")}</dl>
+  </section>`;
+}
+
+// ---------- structured data for search engines (per page) ----------
+function pageLD(r,a,url,title){
+  const crumbs=[{name:"TD Signal",url:SITE+"/"}];
+  const sec={td:["Anytime TD odds","/td-model/"],rz:["Red zone usage","/red-zone/"],props:["Player props","/props/"],snaps:["Snap counts","/snap-counts/"],defense:["Defense vs position","/defenses/"],record:["Record","/record/"],method:["How it works","/how-it-works/"],live:["Live scores","/live/"]}[r];
+  if(sec) crumbs.push({name:sec[0],url:SITE+sec[1]});
+  const out=[];
+  if(r==="game"){const g=GAMES.find(x=>x.id===a);if(g){crumbs.push({name:`${TEAMS[g.away].n} vs ${TEAMS[g.home].n}`,url});
+    out.push({"@type":"SportsEvent","name":`${TEAMS[g.away].n} at ${TEAMS[g.home].n}`,"sport":"American football","startDate":g.kick,"eventStatus":"https://schema.org/EventScheduled",
+      "awayTeam":{"@type":"SportsTeam","name":TEAMS[g.away].n},"homeTeam":{"@type":"SportsTeam","name":TEAMS[g.home].n},
+      "location":{"@type":"Place","name":g.st.name},"url":url,"description":title})}}
+  if(r==="player"){const x=ALL.find(p=>slug(p.name)===a);if(x){const g=x.m.g;
+    if(g) crumbs.push({name:`${TEAMS[g.away].n} vs ${TEAMS[g.home].n}`,url:SITE+routeToPath("game/"+g.id)});
+    crumbs.push({name:x.name,url})}}
+  if(crumbs.length>1) out.push({"@type":"BreadcrumbList","itemListElement":crumbs.map((c,i)=>({"@type":"ListItem","position":i+1,"name":c.name,"item":c.url}))});
+  let el=document.getElementById("pageld");
+  if(!out.length){if(el)el.remove();return}
+  if(!el){el=document.createElement("script");el.type="application/ld+json";el.id="pageld";document.head.appendChild(el)}
+  el.textContent=JSON.stringify({"@context":"https://schema.org","@graph":out});
+}
 
 
 // ---------- My picks: visitors track any player on the Live page (saved in their own browser) ----------
@@ -1739,7 +1859,7 @@ const SITE="https://tdsignal.app";
 const PATHMODE=/(^|\.)tdsignal\.app$|github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const slug=n=>String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const wkNum=()=>META?META.week:6;
-const SECTION_PATHS={slate:"/",live:"/live/",td:"/td-model/",props:"/props/",snaps:"/snap-counts/",defense:"/defenses/",method:"/how-it-works/",record:"/record/"};
+const SECTION_PATHS={slate:"/",live:"/live/",rz:"/red-zone/",td:"/td-model/",props:"/props/",snaps:"/snap-counts/",defense:"/defenses/",method:"/how-it-works/",record:"/record/"};
 function routeToPath(route){
   const i=route.indexOf("/"),r=i<0?route:route.slice(0,i),a=i<0?"":route.slice(i+1);
   if(r==="game"){const g=GAMES.find(x=>x.id===a);return g?`/week-${wkNum()}/${g.away.toLowerCase()}-at-${g.home.toLowerCase()}/`:"/"}
@@ -1770,10 +1890,12 @@ function setMeta(route){
     else{t=`Player not found | TD Signal`;d="This player isn't on this week's TD Signal board."}}
   else if(r==="game"){const g=GAMES.find(x=>x.id===a);
     if(g){const top=ALL.filter(x=>x.m.g===g).slice(0,3).map(x=>`${x.name} ${fmtPct(x.m.prob)}`).join(", ");
-      t=`${TEAMS[g.away].n} vs ${TEAMS[g.home].n} TD Scorer Picks & Props (Week ${wk}) | TD Signal`;
-      d=`Anytime touchdown odds and player prop projections for ${TEAMS[g.away].n} at ${TEAMS[g.home].n}, Week ${wk}. Top TD chances: ${top}. Weather, stadium and defense matchups.`}
+      const tvs=g.tv&&g.tv.length?` On ${g.tv.join(" and ")}.`:"";
+      t=`${TEAMS[g.away].n} vs ${TEAMS[g.home].n} Anytime TD Picks, Props & Prediction (Week ${wk}) | TD Signal`;
+      d=`${nick(g.away)} vs ${nick(g.home)} anytime touchdown picks for Week ${wk}: ${top}.${tvs} Spread, total, weather and player prop projections.`}
     else{t="Game not found | TD Signal";d="This game isn't on this week's slate."}}
   else{const M={slate:[`TD Signal: NFL Anytime Touchdown Predictions & Prop Picks (Week ${wk})`,`Free NFL anytime touchdown predictions and prop projections for every Week ${wk} game. Each player's TD chance, matchup grades, snap counts and weather, updated daily.`],
+    rz:[`NFL Red Zone Usage & Goal-Line Carries Leaders (Week ${wk}) | TD Signal`,`Who gets the ball inside the 20: red zone carries, goal-line carries inside the 5, targets inside the 10, and each player's share of his team's red zone looks, updated daily through Week ${wk}.`],
     td:[`NFL Anytime TD Odds & Predictions, Week ${wk} | TD Signal`,`Every player's chance to score a touchdown in Week ${wk}, built from red-zone usage, game script, defense and weather. Calibrated against thousands of past games.`],
     props:[`NFL Player Prop Projections, Week ${wk} | TD Signal`,`Passing, rushing, receiving yards and receptions projections for every Week ${wk} game, with the step-by-step math and matchup grades.`],
     snaps:[`NFL Snap Counts by Team & Position (Week ${wk}) | TD Signal`,`Weekly offensive and defensive snap share for every NFL player, with trends showing whose role is growing or shrinking.`],
@@ -1788,6 +1910,7 @@ function setMeta(route){
   set('meta[name="description"]',"content",d);set('link[rel="canonical"]',"href",url);
   set('meta[property="og:url"]',"content",url);set('meta[property="og:title"]',"content",t);set('meta[property="og:description"]',"content",d);
   set('meta[name="twitter:title"]',"content",t);set('meta[name="twitter:description"]',"content",d);
+  try{pageLD(r,a,url,t)}catch(e){}
 }
 document.addEventListener("click",e=>{
   if(!PATHMODE||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
@@ -1847,6 +1970,7 @@ function viewPlayer(s){
   <p class="lede ${rv()}" style="max-width:75ch">${x.name} has a <b>${fmtPct(m.prob)}</b> chance to score a touchdown against ${opp} in Week ${wk}, the ${rank}${["th","st","nd","rd"][(rank%100>10&&rank%100<14)?0:Math.min(rank%10,4)%4]||"th"} highest on this week's board. ${TEAMS[x.team].n} are projected for ${f1(m.pts)} points ${wxLine}.${propLine?` The model projects ${propLine}.`:""}</p>
   <h2 class="${rv()}">Touchdown breakdown</h2>
   <div class="card ${rv()}"><div style="padding:18px 22px 26px 28px">${tdDetail(x)}</div></div>
+  ${rzPlayerSection(x)}
   ${props.length?`<h2 class="${rv()}">Player props</h2><div class="list">${props.map(propRow).join("")}</div>`:""}
   ${snapRow}
   <h2 class="${rv()}">The matchup</h2>
@@ -1859,9 +1983,9 @@ function render(){
   rvI=0;
   const h=currentRoute();
   const i=h.indexOf("/"),r=i<0?h:h.slice(0,i),arg=i<0?"":h.slice(i+1);
-  const views={slate:viewSlate,live:viewLive,td:viewTD,props:viewProps,defense:viewDefense,method:viewMethod,snaps:viewSnaps,record:viewRecord,game:()=>viewGame(arg),player:()=>viewPlayer(arg)};
+  const views={slate:viewSlate,live:viewLive,td:viewTD,rz:viewRZ,props:viewProps,defense:viewDefense,method:viewMethod,snaps:viewSnaps,record:viewRecord,game:()=>viewGame(arg),player:()=>viewPlayer(arg)};
   document.getElementById("app").innerHTML=(views[r]||viewSlate)();
-  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===r||((r==="game"||r==="player")&&a.dataset.r==="slate")||(!views[r]&&a.dataset.r==="slate")));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===r||(r==="rz"&&a.dataset.r==="td")||((r==="game"||r==="player")&&a.dataset.r==="slate")||(!views[r]&&a.dataset.r==="slate")));
   setMeta(views[r]?h:"slate");
   document.querySelectorAll("#app [data-i]").forEach(el=>el.style.setProperty("--i",el.dataset.i));
   animateCounts();animateRings();bind();tickCountdowns();liveApply();
@@ -1872,7 +1996,7 @@ function bind(){
     query=q.value;
     const box=document.getElementById("listBox");
     box.classList.add("nofx");
-    box.innerHTML=box.dataset.kind==="td"?tdList():box.dataset.kind==="snaps"?snapTable(SNAPS||sampleSnaps()):propList();
+    box.innerHTML=box.dataset.kind==="td"?tdList():box.dataset.kind==="rz"?rzTable():box.dataset.kind==="snaps"?snapTable(SNAPS||sampleSnaps()):propList();
     animateRings(box);
   };
   document.querySelectorAll("button[data-dsort]").forEach(b=>b.onclick=()=>{const k=b.dataset.dsort;defSort=defSort.key===k?{key:k,dir:defSort.dir==="best"?"worst":"best"}:{key:k,dir:"best"};render()});
@@ -1880,6 +2004,8 @@ function bind(){
   document.querySelectorAll("#sideSeg button").forEach(b=>b.onclick=()=>{snapState.side=b.dataset.side;render()});
   document.querySelectorAll("#snapPos button").forEach(b=>b.onclick=()=>{snapState.pos=b.dataset.sp;render()});
   const tp=document.querySelector("#teamPick .on");if(tp)tp.scrollIntoView({block:"nearest",inline:"center"});
+  document.querySelectorAll("#rzPos button").forEach(b=>b.onclick=()=>{rzState.pos=b.dataset.rp;render()});
+  document.querySelectorAll("#rzSort button").forEach(b=>b.onclick=()=>{rzState.sort=b.dataset.rs;render()});
   document.querySelectorAll("#posSeg button").forEach(b=>b.onclick=()=>{tdState.pos=b.dataset.pos;render()});
   document.querySelectorAll("#statSeg button").forEach(b=>b.onclick=()=>{propState.stat=b.dataset.stat;render()});
   document.querySelectorAll("#sortSeg button").forEach(b=>b.onclick=()=>{propState.sort=b.dataset.sort;render()});
@@ -1896,7 +2022,7 @@ async function loadLive(){
     if(!res||!res.ok) return false;
     const d=await res.json();
     if(!d||!d.GAMES||!d.GAMES.length||!d.P||!d.P.length) return false;
-    META=d.meta;TEAMS=d.TEAMS;OFF=d.OFF;DEF=d.DEF;GAMES=d.GAMES;P=d.P;PROPLINES=d.PROPLINES||{};SNAPS=d.SNAPS||null;PICKS=d.PICKS||null;CALIB=d.CALIB||null;TOPPLAY=d.TOPPLAY||null;NUM=Object.assign({},NUM,d.NUM||{});
+    META=d.meta;TEAMS=d.TEAMS;OFF=d.OFF;DEF=d.DEF;GAMES=d.GAMES;P=d.P;PROPLINES=d.PROPLINES||{};SNAPS=d.SNAPS||null;PICKS=d.PICKS||null;CALIB=d.CALIB||null;TOPPLAY=d.TOPPLAY||null;RZ=d.RZ||null;NUM=Object.assign({},NUM,d.NUM||{});
     P=P.filter(p=>TEAMS[p.team]&&OFF[p.team]&&gameOf(p.team));
     return true;
   }catch(e){return false}
