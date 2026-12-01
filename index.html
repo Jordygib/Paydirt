@@ -602,6 +602,37 @@ main{overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* animated condition art */
+.cond .card .art{width:44px;height:44px}
+.cond .card b,.cond .card>span{min-width:0}
+.cond .card{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+.cond .card .art{grid-row:1/3;margin:0}
+.g-wx .art{width:30px;height:30px;flex:none}
+.art .drops path{animation:fall 1.25s linear infinite;animation-delay:var(--d)}
+@keyframes fall{0%{transform:translateY(-5px);opacity:0}20%{opacity:1}100%{transform:translateY(11px);opacity:0}}
+.a-drop .dropbody{transform-origin:24px 40px;animation:wobble 3s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+.a-drop.dim{opacity:.35}.a-drop.dim .dropbody{animation:none}
+.a-snow .flake{transform-origin:24px 24px;animation:spin 9s linear infinite}
+.a-snow .flakes circle{animation:snowfall 2.6s linear infinite;animation-delay:var(--d)}
+@keyframes snowfall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(38px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a-wind .gust{stroke-dasharray:22 78;animation:gust var(--t) linear infinite;animation-delay:var(--d)}
+@keyframes gust{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.a-temp .merc{transform-origin:24px 36px;animation:rise 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:scaleY(.1)}}
+.a-sun .rays{transform-origin:24px 24px;animation:spin 14s linear infinite}
+.a-cloud .drift{animation:drift 4s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+.a-stadium .beams{animation:flicker 3.5s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.45}}
+.a-grass .blade{animation:sway 2.8s ease-in-out infinite;animation-delay:var(--d)}
+.a-turf .pulse{transform-origin:24px 24px;animation:tpulse 2.6s ease-in-out infinite}
+@keyframes tpulse{50%{transform:scale(1.35);stroke-opacity:.4}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.a-ball .spin{transform-origin:24px 24px;animation:wob 3.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}
+
 /* view tabs, red zone table, game preview */
 .viewtabs{display:flex;gap:4px;margin:4px 0 2px;border-bottom:1px solid var(--line)}
 .viewtabs a{position:relative;padding:9px 14px;font-weight:700;font-size:14.5px;color:var(--muted);text-decoration:none}
@@ -990,7 +1021,7 @@ function viewSlate(){
     return `<a class="grow" href="${linkTo("game/"+g.id)}">
       <span class="g-when"><span><b>${g.day.split(",")[0]}</b> ${g.time}</span><span data-lsc="${gKey(g)}">${lscHTML(gKey(g))}</span><span data-tv="${gKey(g)}">${tvHTML(gKey(g))}</span></span>
       <span class="g-teams"><span class="g-t">${shield(g.away,22)}<b>${g.away}</b><em>${f1(implied(g,g.away))} proj</em></span><span class="g-t">${shield(g.home,22)}<b>${g.home}</b><em>${f1(implied(g,g.home))} proj</em></span></span>
-      <span class="g-wx">${icon(wxIcon(g))}<span>${g.wx.indoor?"Indoors":g.wx.temp==="--"?"Forecast soon":`${g.wx.temp}°, ${g.wx.wind} mph`}<small class="${im.lvl}">${im.txt}</small></span></span>
+      <span class="g-wx">${wxArtFor(g,30)}<span>${g.wx.indoor?"Indoors":g.wx.temp==="--"?"Forecast soon":`${g.wx.temp}°, ${g.wx.wind} mph`}<small class="${im.lvl}">${im.txt}</small></span></span>
       <span class="g-top"><small>Top TD threat</small><b>${best?best.name:"TBD"}</b><em>${best?fmtPct(best.m.prob):""}</em></span>
     </a>`}).join("");
   const top5=ALL.slice(0,5),maxP=Math.max(.01,...top5.map(x=>x.m.prob));
@@ -1332,9 +1363,14 @@ function viewGame(id){
   const im=wxImpact(g),pa=implied(g,g.away),ph=implied(g,g.home);
   const side=t=>`<div class="card mini ${rv()}"><div class="mh">${shield(t,40)}<h3>${TEAMS[t].n}</h3></div>${ALL.filter(x=>x.team===t).map(x=>`<div class="mr"><span class="who">${av(x)}<span class="nm"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${x.name}</a><small>${x.pos}</small></span></span>${field(x.m.prob)}<span class="pc ${x.m.prob>=.4?"hot":""}">${fmtPct(x.m.prob)}</span>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</div>`).join("")}</div>`;
   const ca=teamCtx(g.away);
-  const cond=[["stadium",g.st.name,g.st.city||g.st.roof],["grass",g.st.surface,g.st.roof.split(",")[0].split(" (")[0]],
-    ["temp",g.wx.indoor?"72°F":g.wx.temp+"°F","Temperature"],["wind",g.wx.indoor?"0 mph":`${g.wx.wind} mph ${g.wx.dir}`,"Wind"],
-    ["drop",g.wx.precip+"%","Rain chance"],["stadium",f1(ca.plays),"Projected plays per team"]];
+  const W=g.wx,snow=!W.indoor&&W.temp!=="--"&&+W.temp<=34&&W.precip>=30;
+  const cond=[
+    [wxArt(W.indoor||/dome|roof/i.test(g.st.roof)?"dome":"stadium"),g.st.name,g.st.city||g.st.roof],
+    [wxArt(/turf/i.test(g.st.surface)?"turf":"grass"),g.st.surface,g.st.roof.split(",")[0].split(" (")[0]],
+    [wxArt("temp",{t:W.indoor?72:W.temp}),W.indoor?"72°F":W.temp+"°F",W.indoor?"Climate controlled":"Temperature"],
+    [wxArt("wind",{mph:W.indoor?0:W.wind}),W.indoor?"Calm":`${W.wind} mph ${W.dir}`,W.indoor?"Indoors, no wind":W.wind>=15?"Strong wind":"Wind"],
+    [W.indoor?wxArt("drop",{dim:true}):snow?wxArt("snow"):W.precip>=30?wxArt("rain",{p:W.precip}):wxArt("drop"),W.indoor?"0%":W.precip+"%",W.indoor?"No weather indoors":snow?"Snow chance":"Rain chance"],
+    [wxArt("ball"),f1(ca.plays),"Projected plays per team"]];
   return `<a class="back" href="${linkTo("slate")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Slate</a>
   <div class="card gh ${rv()}"><div class="wash" style="--ca:${TEAMS[g.away].c};--ch:${TEAMS[g.home].c}"></div>
     <div class="gh-row">
@@ -1344,7 +1380,7 @@ function viewGame(id){
     </div>
   </div>
   ${gamePreview(g)}
-  <div class="cond">${cond.map(([i,b,s])=>`<div class="card ${rv()}">${icon(i)}<b>${b}</b><span>${s}</span></div>`).join("")}</div>
+  <div class="cond">${cond.map(([art,b,s])=>`<div class="card ${rv()}">${art}<b>${b}</b><span>${s}</span></div>`).join("")}</div>
   <p class="note ${rv()}">${wxExplain(g)} ${g.st.note}</p>
   <h2 class="${rv()}">Touchdown chances</h2>
   <div class="cols2">${side(g.away)}${side(g.home)}</div>
@@ -1421,6 +1457,92 @@ document.addEventListener("pointermove",e=>{
   const c=e.target.closest(".card"); if(!c) return;
   const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");
 });
+
+
+// ---------- Animated condition art (game pages + slate weather) ----------
+let artN=0;
+function wxArt(kind,o){
+  o=o||{};const id="a"+(artN++),sz=o.size||44;
+  const svg=(inner,cls)=>`<svg class="art ${cls||""}" width="${sz}" height="${sz}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
+  const cloud=(fill,y)=>`<path d="M14 ${y+18}a8 8 0 0 1 1.6-15.8A10 10 0 0 1 34.5 ${y+5}a7 7 0 0 1-.5 13z" fill="${fill}"/>`;
+  if(kind==="rain"){        // cloud with falling drops, more drops for higher chance
+    const n=o.p>=60?5:o.p>=30?4:3,xs=[15,21,27,33,24].slice(0,n);
+    return svg(`<defs><linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3DE"/><stop offset="1" stop-color="#7D8A99"/></linearGradient><linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3FF"/><stop offset="1" stop-color="#3B8BEB"/></linearGradient></defs>
+      <g class="drops">${xs.map((x,i)=>`<path d="M${x} 27c0 0-2.4 3-2.4 4.6a2.4 2.4 0 0 0 4.8 0C${x+2.4} 30 ${x} 27 ${x} 27z" fill="url(#${id}d)" style="--d:${(i*.27).toFixed(2)}s"/>`).join("")}</g>
+      ${cloud(`url(#${id}c)`,6)}`,"a-rain");
+  }
+  if(kind==="drop"){        // one realistic water drop with a highlight
+    return svg(`<defs><radialGradient id="${id}" cx=".38" cy=".55" r=".75"><stop offset="0" stop-color="#BFE4FF"/><stop offset=".55" stop-color="#4FA3F7"/><stop offset="1" stop-color="#1F5FB8"/></radialGradient></defs>
+      <path class="dropbody" d="M24 5C24 5 11 20.5 11 29.5a13 13 0 0 0 26 0C37 20.5 24 5 24 5z" fill="url(#${id})"/>
+      <path d="M17.5 30.5a6.5 6.5 0 0 0 5 6.3" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="19.5" cy="22" rx="2" ry="3.4" fill="#fff" fill-opacity=".55" transform="rotate(25 19.5 22)"/>`,"a-drop"+(o.dim?" dim":""));
+  }
+  if(kind==="snow"){
+    const arm=a=>`<g transform="rotate(${a} 24 24)"><path d="M24 24V7M24 12l-4-4M24 12l4-4M24 18l-3-3M24 18l3-3"/></g>`;
+    return svg(`<g class="flake" stroke="#DCEEFF" stroke-width="2.2" stroke-linecap="round" fill="none">${[0,60,120,180,240,300].map(arm).join("")}</g>
+      <circle cx="24" cy="24" r="2.6" fill="#fff"/>
+      <g class="flakes" fill="#fff">${[[8,0],[40,.9],[14,1.7],[36,2.4]].map(([x,d])=>`<circle cx="${x}" cy="6" r="1.6" style="--d:${d}s"/>`).join("")}</g>`,"a-snow");
+  }
+  if(kind==="wind"){        // streams that drift; faster with more wind
+    const mph=+o.mph||0,dur=mph<=0?0:Math.max(.7,3.2-mph/9);
+    const lines=[["M5 16h22a5 5 0 1 0-5-5",1],["M5 25h31a5 5 0 1 1-5 5",.85],["M5 34h16",.6]];
+    return svg(`<g fill="none" stroke-linecap="round">${lines.map(([d,op],i)=>`<path d="${d}" stroke="#E6EDF5" stroke-opacity="${mph?op*.35:.25}" stroke-width="3"/>${mph?`<path class="gust" d="${d}" stroke="${mph>=15?"#FFB547":"#8FD3FF"}" stroke-width="3" pathLength="100" style="--t:${dur}s;--d:${(i*.25).toFixed(2)}s"/>`:""}`).join("")}</g>`,"a-wind");
+  }
+  if(kind==="temp"){        // thermometer: fill height and color follow the temperature
+    const t=+o.t, f=isNaN(t)?.5:Math.min(1,Math.max(.08,(t+5)/105)),col=isNaN(t)?"#8B97A6":t<=35?"#5BB8FF":t<=55?"#7FD9A6":t<=78?"#F0C45C":"#FF6B5B";
+    const top=8+24*(1-f);
+    return svg(`<rect x="19.5" y="4" width="9" height="32" rx="4.5" fill="#1B2330" stroke="#5E6977" stroke-width="1.6"/>
+      <rect class="merc" x="21.7" y="${top.toFixed(1)}" width="4.6" height="${(36-top).toFixed(1)}" rx="2.3" fill="${col}"/>
+      <circle cx="24" cy="38" r="6.6" fill="${col}" stroke="#5E6977" stroke-width="1.6"/>
+      <circle cx="22" cy="36.4" r="1.8" fill="#fff" fill-opacity=".45"/>
+      <path d="M30.5 12h4M30.5 18h3M30.5 24h4M30.5 30h3" stroke="#5E6977" stroke-width="1.4" stroke-linecap="round"/>`,"a-temp");
+  }
+  if(kind==="sun"){
+    return svg(`<defs><radialGradient id="${id}"><stop offset="0" stop-color="#FFE58A"/><stop offset="1" stop-color="#F7B731"/></radialGradient></defs>
+      <g class="rays" stroke="#F7C948" stroke-width="2.6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M24 4v5" transform="rotate(${a} 24 24)"/>`).join("")}</g>
+      <circle cx="24" cy="24" r="9.5" fill="url(#${id})"/>`,"a-sun");
+  }
+  if(kind==="cloud"){
+    return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3E9F0"/><stop offset="1" stop-color="#9AA6B4"/></linearGradient></defs>
+      <circle class="peek" cx="31" cy="15" r="6.5" fill="#F7C948"/><g class="drift">${cloud(`url(#${id})`,12)}</g>`,"a-cloud");
+  }
+  if(kind==="dome"||kind==="stadium"){
+    const roof=kind==="dome";
+    return svg(`<defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3CCB6F"/><stop offset="1" stop-color="#1E8F49"/></linearGradient></defs>
+      ${roof?`<path d="M6 25a18 13 0 0 1 36 0" fill="#2A3442" stroke="#8B97A6" stroke-width="1.6"/><path d="M15 15.5l2 9.5M24 12v13M33 15.5l-2 9.5" stroke="#8B97A6" stroke-width="1.2"/>`
+        :`<g class="beams"><path d="M9 6l-4 14h8z" fill="#FFF3B0" fill-opacity=".22"/><path d="M39 6l-4 14h8z" fill="#FFF3B0" fill-opacity=".22"/></g>
+          <path d="M9 4v18M39 4v18" stroke="#8B97A6" stroke-width="1.6"/><rect x="6.5" y="3" width="5" height="3" rx="1" fill="#FFF3B0"/><rect x="36.5" y="3" width="5" height="3" rx="1" fill="#FFF3B0"/>`}
+      <path d="M4 26c0-3.5 9-6 20-6s20 2.5 20 6v9c0 3.5-9 6-20 6S4 38.5 4 35z" fill="#2A3442" stroke="#8B97A6" stroke-width="1.6"/>
+      <ellipse cx="24" cy="27" rx="15" ry="4.2" fill="url(#${id}f)"/>
+      <path d="M14 27h20M19 25.3v3.4M24 25v4M29 25.3v3.4" stroke="#fff" stroke-opacity=".6" stroke-width=".9"/>`,roof?"a-dome":"a-stadium");
+  }
+  if(kind==="grass"||kind==="turf"){
+    if(kind==="turf") return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BBF66"/><stop offset="1" stop-color="#1E8F49"/></linearGradient></defs>
+      <rect x="3" y="11" width="42" height="26" rx="3" fill="url(#${id})"/>
+      <rect x="3" y="11" width="6" height="26" rx="2" fill="#16703A"/><rect x="39" y="11" width="6" height="26" rx="2" fill="#16703A"/>
+      <g stroke="#fff" stroke-opacity=".8" stroke-width="1">${[14,19,24,29,34].map(x=>`<path d="M${x} 12.5v23"/>`).join("")}</g>
+      <rect x="3.6" y="11.6" width="40.8" height="24.8" rx="2.6" fill="none" stroke="#fff" stroke-width="1.2"/>
+      <circle class="pulse" cx="24" cy="24" r="3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>`,"a-turf");
+    const blades=[[7,-3,"#2BBF66",0],[12,2,"#3CD47A",.3],[17,-2,"#25A858",.6],[22,3,"#3CD47A",.15],[27,-3,"#2BBF66",.45],[32,2,"#25A858",.75],[37,-2,"#3CD47A",.35]];
+    return svg(`${blades.map(([x,l,c,d])=>`<path class="blade" d="M${x} 42Q${x-.5} 27 ${x+2+l} ${12+(x%3)*2}Q${x+4.5} 27 ${x+4} 42z" fill="${c}" style="--d:${d}s;transform-origin:${x+2}px 42px"/>`).join("")}<path d="M3 42h42" stroke="#1E8F49" stroke-width="2.4" stroke-linecap="round"/>`,"a-grass");
+  }
+  if(kind==="ball"){        // football for the plays stat
+    return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#B5683A"/><stop offset="1" stop-color="#6B3519"/></radialGradient></defs>
+      <g class="spin"><path d="M7 41C4 30 9 15 18 9s23-6 23-6 3 16-4 26S18 44 7 41z" fill="url(#${id})" stroke="#4A230F" stroke-width="1.4"/>
+      <path d="M13 35L35 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M19 25l4 4M22 22l4 4M25 19l4 4M28 16l3 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M9 37l3-3M36 12l3-3" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/></g>`,"a-ball");
+  }
+  return "";
+}
+// what to draw for a game's weather on the slate
+function wxArtFor(g,size){
+  const w=g.wx||{},snow=!w.indoor&&w.temp!=="--"&&+w.temp<=34&&w.precip>=30;
+  if(w.indoor) return wxArt("dome",{size});
+  if(snow) return wxArt("snow",{size});
+  if(w.precip>=50) return wxArt("rain",{size,p:w.precip});
+  if(w.wind>=15) return wxArt("wind",{size,mph:w.wind});
+  return /clear|sun/i.test(w.cond||"")?wxArt("sun",{size}):wxArt("cloud",{size});
+}
 
 
 // ---------- Red zone usage (a view inside the TD odds tab) ----------
