@@ -447,6 +447,73 @@ main{overflow-x:clip}
 @media (max-width:900px){.hero{grid-template-columns:1fr;gap:26px}.hero::before{inset:0 0 40% 0}}
 @media (max-width:760px){.hero{padding-top:20px}.hero-ko .cd-clock,.hero-ko .cd{margin-left:0}.tl-p{font-size:26px}}
 
+/* live page: header, feed, banner */
+.lhero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.lhero::before{background:repeating-linear-gradient(-58deg,transparent 0 44px,rgba(255,69,69,.055) 44px 58px);background-size:400px 400px}
+.hero-tag.live{color:var(--live)}
+.hero-tag.live i{background:var(--live);animation:pingr 1.6s ease-out infinite}
+@keyframes pingr{0%{box-shadow:0 0 0 0 rgba(255,69,69,.6)}70%,100%{box-shadow:0 0 0 9px rgba(255,69,69,0)}}
+.lhero .h1wk{gap:.08em}
+.waves{width:.36em;height:.6em;margin-bottom:.1em;fill:none;stroke:var(--live);stroke-width:4.5;stroke-linecap:round}
+.waves path{animation:wave 1.8s ease-in-out infinite}
+.waves path:nth-child(2){animation-delay:.2s}.waves path:nth-child(3){animation-delay:.4s}
+@keyframes wave{0%,100%{opacity:.2}40%{opacity:1}}
+.lhero .lede{margin-top:16px}
+.lh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-self:center}
+.ls{padding:14px 12px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);border-top:3px solid var(--line2)}
+.ls b{display:block;font-size:40px;font-weight:900;font-stretch:70%;line-height:1}
+.ls span{display:block;margin-top:5px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.ls.on.hot{border-top-color:var(--live)} .ls.on.hot b{color:var(--live)}
+.ls.td{border-top-color:var(--accent)} .ls.td b{color:var(--accent2)}
+.lh-ko{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:11px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-decoration:none}
+.lh-ko:hover{border-color:var(--line2)}
+.lh-ko .cd{display:flex;gap:6px;margin:0}
+.lh-ko .cd-unit{min-width:46px;padding:4px 6px}
+.lh-ko .cd-unit b{font-size:19px}
+.fb-live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.fb-live i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.fb-live.on{color:var(--live)} .fb-live.on i{background:var(--live);animation:pingr 1.6s ease-out infinite}
+.feedbar .seg{margin-right:auto}
+.ev{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 13%,transparent),transparent 55%);box-shadow:inset 4px 0 0 var(--tc)}
+.ev.small{background:none;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--tc) 55%,transparent)}
+.ev.fin{box-shadow:inset 3px 0 0 var(--line2)}
+.ev .ev-k{display:block;margin:0 0 3px;padding:0;background:none;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.ev.td .ev-k{background:none;color:var(--accent2)}
+.ev.to .ev-k{background:none;color:var(--ice)}
+.ev.td .ev-who{font-size:20px;font-weight:900;font-stretch:85%}
+.ev-sc{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.28);font-size:12.5px;font-weight:700;color:var(--muted)}
+.ev-sc b{color:var(--ink);font-size:14px}
+.ev-sc b.hot{color:var(--accent2)}
+.ev-sc i{font-style:normal;font-weight:600}
+.ev-t span{display:block}
+.justin{display:inline-block!important;margin-top:3px;padding:1px 6px;border-radius:4px;background:var(--accent);color:#170700;font-size:10px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;animation:blink 1.4s ease-in-out infinite}
+.ev.new{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%)}
+.ev.new .ev-t b::after{content:none}
+.ev.enter{animation:evin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--dl,0ms)}
+.ev.new.enter{animation:evin .55s cubic-bezier(.2,.8,.2,1) both,flash 1.6s ease-out .3s}
+@keyframes evin{from{opacity:0;transform:translateY(-10px)}}
+@keyframes flash{0%{background-color:rgba(255,106,43,.35)}100%{background-color:transparent}}
+.tdtag.mine{background:var(--accent);color:#170700}
+.feed-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:34px 20px 28px}
+.feed-empty strong{font-size:19px;font-weight:900;font-stretch:85%}
+.feed-empty>span{max-width:46ch;font-size:14px;color:var(--muted)}
+.radar{position:relative;width:86px;height:86px;margin-bottom:10px}
+.radar i{position:absolute;inset:0;border:2px solid var(--accent);border-radius:50%;opacity:0;animation:radar 2.7s ease-out infinite}
+.radar i:nth-child(2){animation-delay:.9s}.radar i:nth-child(3){animation-delay:1.8s}
+.radar b{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent)}
+@keyframes radar{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+.fe-next{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;text-decoration:none}
+.fe-next .cd{display:flex;gap:6px}
+.tdbanner{position:fixed;left:50%;top:128px;z-index:70;display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:12px;background:var(--tc,#FF6A2B);color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.6);transform:translate(-50%,-30px) scale(.96);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s;max-width:calc(100vw - 24px)}
+.tdbanner.show{transform:translate(-50%,0) scale(1);opacity:1}
+.tdbanner .tb-k{font-size:30px;font-weight:900;font-stretch:62%;letter-spacing:1px;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.25);animation:tbpulse .6s ease-in-out 3}
+@keyframes tbpulse{50%{transform:scale(1.08)}}
+.tdbanner .tb-n{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.tdbanner .tb-s{font-size:14px;font-weight:700;opacity:.9}
+@media (max-width:900px){.lhero{grid-template-columns:1fr}.lh-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:520px){.lh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lhero .h1wk{font-size:96px}}
+@media (max-width:760px){.tdbanner{top:110px;flex-wrap:wrap;gap:4px 12px;justify-content:center}.ls b{font-size:34px}}
+
 /* my picks: + buttons, card, toast */
 .trk{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:18px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .trk:hover{border-color:var(--accent);color:var(--accent2)}
@@ -1414,7 +1481,9 @@ async function liveFetch(){
     LV.events=all.flatMap(g=>LV.sums[g.eid]?LV.sums[g.eid].ev:[]).sort((a,b)=>(b.t||"").localeCompare(a.t||""));
     // anything that shows up after the page first loaded is marked NEW for a few minutes
     const now=Date.now();
-    LV.events.forEach(e=>{if(!(e.id in LV.seen)) LV.seen[e.id]=LV.first?0:now});
+    const fresh=[];
+    LV.events.forEach(e=>{if(!(e.id in LV.seen)){LV.seen[e.id]=LV.first?0:now;if(!LV.first&&e.kind==="td")fresh.push(e)}});
+    if(fresh.length&&document.getElementById("tdBanner")) fresh.reverse().forEach(tdBanner);
     LV.first=false;
     LV.stats={};all.forEach(g=>LV.sums[g.eid]&&Object.assign(LV.stats,LV.sums[g.eid].stats));
     LV.games=games;LV.ok=true;LV.err=false;LV.at=now;
@@ -1439,6 +1508,7 @@ function liveApply(){
   const box=document.getElementById("liveBox");
   const typing=document.activeElement&&document.activeElement.id==="mpq";   // don't redraw under someone typing
   if(box&&!typing){box.innerHTML=liveBody();bindLive();tickCountdowns()}
+  const hs=document.getElementById("lhStats"); if(hs){hs.innerHTML=heroStatsHTML();tickCountdowns()}
 }
 function stripHTML(){
   if(!GAMES||!GAMES.length) return "";
@@ -1505,17 +1575,23 @@ function bookCTA(){
 }
 let feedState={kind:"all",n:25};
 const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;return s<60?"Just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" hr ago":""};
-function evRow(e){
+const ANIM=new Set();   // events that have already played their entrance
+function evRow(e,i){
   const g=LV.games[e.g]||{},time=e.t?new Date(e.t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"",isNew=LV.seen[e.id]&&Date.now()-LV.seen[e.id]<5*6e4;
-  const sc=g.away?`<span class="ev-sc">${g.away} <b>${e.as??""}</b> - <b>${e.hs??""}</b> ${g.home}${e.q?` · Q${e.q>4?"OT":e.q} ${esc(e.clock||"")}`:""}</span>`:"";
-  const tm=e.team&&TEAMS[e.team]?shield(e.team,16):"";
-  const when=`<span class="ev-t"><b>${time}</b>${e.t?ago(e.t):""}</span>`;
+  const enter=!ANIM.has(e.id); ANIM.add(e.id);
+  const tc=e.team&&TEAMS[e.team]?TEAMS[e.team].c:"#5E6977";
+  const style=`--tc:${tc};${enter?`--dl:${Math.min(i||0,12)*45}ms`:""}`;
+  const cls=`${isNew?" new":""}${enter?" enter":""}`;
+  const q=e.q?` · ${e.q>4?"OT":"Q"+e.q} ${esc(e.clock||"")}`:"";
+  const sc=g.away?`<span class="ev-sc">${shield(g.away,14)}${g.away} <b class="${e.team===g.away?"hot":""}">${e.as??""}</b><span>–</span><b class="${e.team===g.home?"hot":""}">${e.hs??""}</b> ${g.home}${shield(g.home,14)}<i>${q}</i></span>`:"";
+  const when=`<span class="ev-t"><b>${time}</b>${isNew?'<span class="justin">Just in</span>':`<span>${e.t?ago(e.t):""}</span>`}</span>`;
   if(e.kind==="td"){
     const p=ALL.find(x=>nameKey(x.name)===e.key&&(!e.team||x.team===e.team)),top=ALL.slice(0,10).some(x=>x===p);
-    return `<li class="ev td${isNew?" new":""}">${when}<div class="ev-m"><div class="ev-who"><span class="ev-k">TD</span>${tm} ${p?`<a href="${linkTo("player/"+slug(p.name))}">${esc(e.name)}</a><em>${fmtPct(p.m.prob)} model</em>${top?'<span class="tdtag">Top 10 pick</span>':""}`:esc(e.name||e.detail)}</div><div class="ev-d">${esc(e.text)}</div>${sc}</div>${e.name?clipLink(e):""}</li>`;
+    const mine=MY.some(l=>nameKey(l.player)===e.key&&String(l.market).toLowerCase().includes("anytime"));
+    return `<li class="ev td${cls}" style="${style}">${when}<div class="ev-m"><div class="ev-k">Touchdown${e.team?` · ${esc(TEAMS[e.team]?TEAMS[e.team].n:e.team)}`:""}</div><div class="ev-who">${p?`<a href="${linkTo("player/"+slug(p.name))}">${esc(e.name)}</a><em>${fmtPct(p.m.prob)} model</em>`:esc(e.name||e.detail)}${mine?'<span class="tdtag mine">My pick ✓</span>':top?'<span class="tdtag">Top 10 pick</span>':""}</div><div class="ev-d">${esc(e.text)}</div>${sc}</div>${e.name?clipLink(e):""}</li>`;
   }
-  if(e.kind==="fin") return `<li class="ev fin small${isNew?" new":""}">${when}<div class="ev-m"><div class="ev-who"><span class="ev-k">Final</span>${g.away} ${e.as}, ${g.home} ${e.hs}</div></div><a class="clip" href="${linkTo("game/"+(GAMES.find(x=>gKey(x)===e.g)||{}).id)}">Game page</a></li>`;
-  return `<li class="ev ${e.kind} small${isNew?" new":""}">${when}<div class="ev-m"><div class="ev-who"><span class="ev-k">${esc(e.label)}</span>${tm} ${esc(e.text.split(/[.(]/)[0].slice(0,90))}</div>${sc}</div></li>`;
+  if(e.kind==="fin") return `<li class="ev fin small${cls}" style="${style}">${when}<div class="ev-m"><div class="ev-k">Final</div><div class="ev-who">${g.away} ${e.as}, ${g.home} ${e.hs}</div></div><a class="clip" href="${linkTo("game/"+(GAMES.find(x=>gKey(x)===e.g)||{}).id)}">Game page</a></li>`;
+  return `<li class="ev ${e.kind} small${cls}" style="${style}">${when}<div class="ev-m"><div class="ev-k">${esc(e.label)}</div><div class="ev-who">${esc(e.text.split(/[.(]/)[0].slice(0,90))}</div>${sc}</div></li>`;
 }
 function gameCard(g){
   const lg=LV.games[gKey(g)],st=lg?lg.state:"pre",aw=lg&&st==="post"&&lg.as>lg.hs,hw=lg&&st==="post"&&lg.hs>lg.as;
@@ -1533,7 +1609,7 @@ function liveBody(){
   // scoring feed
   const evs=LV.events.filter(e=>feedState.kind==="all"||e.kind==="td");
   const feed=evs.length?`<ul class="feed">${evs.slice(0,feedState.n).map(evRow).join("")}</ul>${evs.length>feedState.n?`<button class="morebtn" id="feedMore">Show more (${evs.length-feedState.n})</button>`:""}`
-    :`<p class="small" style="margin:0;padding:18px 16px">Nothing yet this week. Touchdowns, field goals and turnovers show up here as they happen.</p>`;
+    :`<div class="feed-empty"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><strong>${live?"Waiting on the first score":"The feed goes live at kickoff"}</strong><span>Every touchdown, field goal and turnover lands here the moment it happens, with a clip for each touchdown.</span>${!live&&n?`<a class="fe-next" href="${linkTo("game/"+n.id)}"><span class="nk-t">Next up</span><span class="hk-m">${shield(n.away,20)}${n.away}<em>at</em>${shield(n.home,20)}${n.home}</span>${cd(n,"clock")}</a>`:""}</div>`;
   // sweat board: top TD play + this week's parlay and prop
   const tp=topPlayPlayer(),D=picksData(),w=D&&!D.sample?D.weeks.find(x=>x.week===(META&&META.week)&&(!META||!x.season||x.season===META.season)):null;
   let sw=sweatRow({player:tp.name,market:"Anytime TD",odds:null},"Top TD play");
@@ -1542,11 +1618,10 @@ function liveBody(){
   const top=ALL.slice(0,10).map(x=>{const r=sweat({player:x.name,team:x.team,market:"Anytime TD"});
     return `<li class="sw st-${r.s}">${SW_ICON[r.s]||SW_ICON.pending}<span class="lt"><a class="pl" href="${linkTo("player/"+slug(x.name))}">${esc(x.name)}</a> <em>${fmtPct(x.m.prob)}</em><small>${x.team}. ${esc(r.d||"")}</small></span>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</li>`}).join("");
   const order=[...byState("in"),...byState("pre"),...byState("post")];
-  return `${status}
-  ${onNow.length?`<h2>On now</h2><div class="onnow">${onNow.map(gameCard).join("")}</div>`:""}
+  return `${onNow.length?`<h2>On now</h2><div class="onnow">${onNow.map(gameCard).join("")}</div>`:""}
   <div class="livegrid">
     <div><h2>Just happened</h2><div class="card">
-      <div class="feedbar"><div class="seg" id="feedSeg">${[["all","Everything"],["td","Touchdowns"]].map(([k,l])=>`<button data-k="${k}" class="${feedState.kind===k?"on":""}">${l}</button>`).join("")}</div><span class="small">Newest first</span></div>
+      <div class="feedbar"><span class="fb-live${live?" on":""}"><i></i>${live?"Live":"Feed"}</span><div class="seg" id="feedSeg">${[["all","Everything"],["td","Touchdowns"]].map(([k,l])=>`<button data-k="${k}" class="${feedState.kind===k?"on":""}">${l}</button>`).join("")}</div><span class="small hide-sm">Newest first</span></div>
       ${feed}</div></div>
     <div class="side"><h2>Your picks</h2>
       ${myPicksCard()}
@@ -1563,12 +1638,40 @@ function bindLive(){
   document.querySelectorAll("#feedSeg button").forEach(b=>b.onclick=()=>{feedState.kind=b.dataset.k;feedState.n=25;liveApply()});
   const m=document.getElementById("feedMore"); if(m) m.onclick=()=>{feedState.n+=25;liveApply()};
 }
+function liveStats(){
+  const gs=Object.values(LV.games);
+  return {live:gs.filter(g=>g.state==="in").length,td:LV.events.filter(e=>e.kind==="td").length,fin:gs.filter(g=>g.state==="post").length,left:gs.filter(g=>g.state==="pre").length};
+}
+function heroStatsHTML(){
+  const st=liveStats(),n=nextGame();
+  const tile=(k,v,l)=>`<div class="ls ${k}${k==="on"&&v?" hot":""}"><b>${v}</b><span>${l}</span></div>`;
+  return `${tile("on",LV.ok?st.live:"–",st.live===1?"game on now":"games on now")}${tile("td",LV.ok?st.td:"–","touchdowns this week")}${tile("fin",LV.ok?st.fin:"–","final")}${tile("left",LV.ok?st.left:"–","still to play")}
+    ${!st.live&&n?`<a class="lh-ko" href="${linkTo("game/"+n.id)}"><span class="nk-t">Next kickoff · ${n.away} at ${n.home}</span>${cd(n,"clock")}</a>`:""}`;
+}
 function viewLive(){
-  return `<div class="pagehead"><span class="eyebrow">Week ${wkNum()} · Live</span><h1>NFL live scores &amp; touchdowns</h1>
-  <p class="lede">Who just scored, clips of every touchdown, where to watch each game, and how this week's picks are doing.</p></div>
+  return `<section class="hero lhero">
+    <div class="hero-l">
+      <span class="hero-tag live"><i></i>Week ${wkNum()} · Game day</span>
+      <h1><span class="h1wk">Live<svg class="waves" viewBox="0 0 34 56" aria-hidden="true"><path d="M4 16a16 16 0 0 1 0 24"/><path d="M13 8a28 28 0 0 1 0 40"/><path d="M22 1a39 39 0 0 1 0 54"/></svg></span><span class="h1sub">NFL live scores, touchdowns &amp; where to watch</span></h1>
+      <p class="lede">Who just scored, a clip of every touchdown, the channel for every game, and your picks tracked play by play.</p>
+    </div>
+    <div class="lh-stats" id="lhStats">${heroStatsHTML()}</div>
+  </section>
+  <div id="tdBanner" class="tdbanner" aria-live="polite"></div>
   <div id="liveBox">${liveBody()}</div>`;
 }
-
+// big banner when a touchdown lands while someone is on the Live page
+let bannerQ=[],bannerOn=false;
+function tdBanner(e){bannerQ.push(e);if(!bannerOn)nextBanner()}
+function nextBanner(){
+  const el=document.getElementById("tdBanner"),e=bannerQ.shift();
+  if(!el||!e){bannerOn=false;return}
+  bannerOn=true;const tc=TEAMS[e.team]?TEAMS[e.team].c:"#FF6A2B",g=LV.games[e.g]||{};
+  el.style.setProperty("--tc",tc);
+  el.innerHTML=`<span class="tb-k">Touchdown</span><span class="tb-n">${e.team&&TEAMS[e.team]?shield(e.team,26):""}${esc(e.name||"")}</span><span class="tb-s">${g.away||""} ${e.as??""} – ${e.hs??""} ${g.home||""}</span>`;
+  el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
+  setTimeout(()=>{el.classList.remove("show");setTimeout(nextBanner,500)},4200);
+}
 
 // ---------- URLs: real paths on tdsignal.app, hash links elsewhere (previews, local files) ----------
 const SITE="https://tdsignal.app";
