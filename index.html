@@ -601,6 +601,46 @@ main{overflow-x:clip}
   .lboard,.onnow{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- accent balance: green = brand, good and tappable; white = numbers; gold = odds and prices ---------- */
+:root{--gold:#F0C45C;--label:#A9B4C2}
+.eyebrow,.nk-t,.hero-tag,.hr-h .nk-t,.sw .swl,.bet-t{color:var(--label)}
+.hero-tag i{background:var(--accent)}
+.hero-tag.live{color:var(--live)}
+.tp-pct,.tl-p,.pc.hot,.f-pct,.proj,.side-t .pt{color:var(--ink)}
+.tp-pct small,.tl-p small,.f-pct small{color:var(--muted)}
+.h1wk b{color:var(--ink)}
+.slash{background:var(--accent)}
+.hero::before{background:repeating-linear-gradient(-58deg,transparent 0 44px,rgba(255,255,255,.035) 44px 58px);background-size:400px 400px}
+.lhero::before{background:repeating-linear-gradient(-58deg,transparent 0 44px,rgba(255,69,69,.05) 44px 58px);background-size:400px 400px}
+.ls.td{border-top-color:var(--accent)} .ls.td b{color:var(--ink)}
+.bet-o,.legs .lo,.chips span.odds{color:var(--gold)}
+.bet-o{font-weight:900}
+.legs .lt em{color:var(--ink);font-weight:700}
+.ev-who em,.tdf .lt em,.tl-n small{color:var(--muted)}
+.ev.td .ev-k{color:var(--accent)}
+.tdtag{background:rgba(240,196,92,.13);color:var(--gold)}
+.tdtag.mine{background:var(--accent);color:#03190D}
+.mypicks{border-color:var(--line2);box-shadow:inset 0 3px 0 var(--accent)}
+.field .run{background:#7C8898}
+.field.mid .run{background:#7C8898}
+.field.low .run{background:#4A5462}
+.td-row .field .run,.mini .field .run{background:#7C8898}
+.field.hot .run{background:linear-gradient(90deg,#3A4655,var(--accent))}
+.field.lg .run{background:linear-gradient(90deg,#3A4655 10%,var(--accent))}
+.g-top em{color:var(--ink)}
+.g-wx small.md,.chips .md{color:var(--gold)}
+.cd-unit b{color:var(--ink)}
+.recs b{color:var(--ink)}
+.fact b{color:var(--ink)}
+.pill b{color:var(--ink)}
+.toplist .tl-bar i{background:linear-gradient(90deg,var(--tc),color-mix(in srgb,var(--tc) 40%,#fff))}
+.tl-r{color:var(--faint)}
+.watchon{color:var(--accent2)}
+.clip.hot{background:var(--accent);border-color:var(--accent)}
+.tdbanner .tb-k{color:#fff}
+.sample i{background:var(--accent)}
+.grade.g-B{background:rgba(255,255,255,.06);color:#CFE9DA}
 </style>
 </head>
 <body>
@@ -861,7 +901,7 @@ function shield(t,size){
 
 const fmtVal=(v,kind)=>kind==="count"?f1(v):Math.round(v);
 function field(prob,lg){
-  const tier=prob>=.4?"":prob>=.25?" mid":" low";
+  const tier=prob>=.4?" hot":prob>=.25?" mid":" low";
   const pos=Math.min(prob/.6,1)*90;
   const yards=lg?`<div class="yards" aria-hidden="true">${["10","20","30","40","50","40","30","20","10"].map((y,i)=>`<span style="left:${(i+1)*9}%">${y}</span>`).join("")}<span class="ez" style="left:95%">TD</span></div>`:"";
   return `<div class="field ${lg?"lg":""}${tier}" role="img" aria-label="${fmtPct(prob)} touchdown chance"><div class="run" style="width:${pos}%"></div><div class="ball" style="left:${pos}%"></div></div>${yards}`;
