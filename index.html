@@ -602,6 +602,21 @@ main{overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* stadium art */
+.cond .card.stad{grid-template-columns:60px 1fr}
+.cond .card.stad .art{width:60px;height:45px}
+.art.stad .torch{transform-origin:58px 14px;animation:torch .9s ease-in-out infinite alternate}
+@keyframes torch{from{transform:scaleY(.85) skewX(-4deg)}to{transform:scaleY(1.1) skewX(4deg)}}
+.art.stad .beam{transform-origin:56px 7px;animation:lbeam 2.4s ease-in-out infinite}
+@keyframes lbeam{0%,100%{opacity:.15;transform:scaleX(.4)}50%{opacity:1;transform:scaleX(1)}}
+.art.stad .metband{animation:metband 6s linear infinite}
+@keyframes metband{0%,100%{fill:#1F6FEB}33%{fill:#2DB765}66%{fill:#E8EEF3}}
+.art.stad .ship{transform-origin:52px 27px;animation:rock 3s ease-in-out infinite}
+@keyframes rock{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.art.stad .water{animation:shimmer 3s ease-in-out infinite}
+@keyframes shimmer{50%{fill-opacity:.7}}
+.art.stad .glow,.art.stad .flick{animation:flicker 3s ease-in-out infinite}
+
 /* animated condition art */
 .cond .card .art{width:44px;height:44px}
 .cond .card b,.cond .card>span{min-width:0}
@@ -632,6 +647,19 @@ main{overflow-x:clip}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .a-ball .spin{transform-origin:24px 24px;animation:wob 3.2s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}
+
+/* record header */
+.rstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rstats .ls{border-top-color:var(--line2)}
+.rstats .ls.big{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;padding:16px 16px 14px}
+.rstats .ls.big b{font-size:56px}
+.rstats .ls.big span{margin:0;font-size:12.5px}
+.rstats .ls.pos{border-top-color:var(--accent)} .rstats .ls.pos b{color:var(--accent2)}
+.rstats .ls.neg{border-top-color:var(--loss)} .rstats .ls.neg b{color:#FF8A8A}
+.rhero .lede{margin-top:16px}
+.rstats .ls.wide{grid-column:span 2}
+@media (max-width:900px){.rhero{grid-template-columns:1fr}}
+@media (max-width:520px){.rstats{grid-template-columns:repeat(2,minmax(0,1fr))}.rstats .ls.big b{font-size:44px}}
 
 /* view tabs, red zone table, game preview */
 .viewtabs{display:flex;gap:4px;margin:4px 0 2px;border-bottom:1px solid var(--line)}
@@ -1213,7 +1241,7 @@ function unitsChart(weeks){
   const pts=[...weeks].reverse().filter(w=>(w.parlay&&w.parlay.result!=="pending")||(w.prop&&w.prop.result!=="pending"));
   if(pts.length<2) return "";
   let cum=0;const vals=[0,...pts.map(w=>cum+=((w.parlay&&w.parlay.profit)||0)+((w.prop&&w.prop.profit)||0))];
-  const W=640,H=180,pad=28,mx=Math.max(1,...vals.map(Math.abs));
+  const W=980,H=210,pad=30,mx=Math.max(1,...vals.map(Math.abs));
   const x=i=>pad+i*(W-2*pad)/(vals.length-1),y=v=>H/2-v*(H/2-pad)/mx;
   const path=vals.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
   return `<svg class="uchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Units over time">
@@ -1230,16 +1258,24 @@ function viewRecord(){
   if(!D) return `<h1 class="${rv()}" data-ghost="Receipts">TD Signal's record</h1><div class="card empty ${rv()}" style="margin-top:24px">The first picks of the week are on the way. Every parlay and prop will be graded here automatically.</div>`;
   const R=D.record, tot=R.parlay.units+R.prop.units, n=R.parlay.w+R.parlay.l+R.prop.w+R.prop.l;
   const tile=(b,l,c)=>`<div class="card rt ${rv()}"><b class="${c||""}">${b}</b><span>${l}</span></div>`;
-  return `<div class="pagehead"><span class="eyebrow">The receipts</span><h1>TD Signal's record</h1>
-  <p class="lede">Every pick TD Signal posts: the parlay and prop of the week, plus the Top TD Play. Graded automatically from official stats, locked at kickoff, and wins and losses both stay up.${D.sample?" Showing sample picks.":""}</p>
-  <p class="small">Following your own picks? Tap <b class="trk-i">+</b> on any player and track them on the <a class="plink" href="${linkTo("live")}">Live tab</a>.</p></div>
-  <div class="rtiles">
-    ${tile(unitsTxt(tot),"Total units",tot>=0?"up":"down")}
-    ${tile(recLine(R.parlay),`Parlays, ${unitsTxt(R.parlay.units)}`)}
-    ${tile(recLine(R.prop),`Props, ${unitsTxt(R.prop.units)}`)}
-    ${tile(`${R.legs.total?Math.round(100*R.legs.hit/R.legs.total):0}%`,`Parlay legs hit (${R.legs.hit} of ${R.legs.total})`)}
-    ${tile(`${n?((tot/n)*100).toFixed(1):"0.0"}%`,"ROI on every unit risked",tot>=0?"up":"down")}
-  </div>
+  const TR=TOPPLAY&&TOPPLAY.record?TOPPLAY.record:{w:0,l:0},roi=n?(tot/n)*100:0;
+  const st=(cls,v,l)=>`<div class="ls ${cls}"><b>${v}</b><span>${l}</span></div>`;
+  return `<section class="hero rhero">
+    <div class="hero-l">
+      <span class="hero-tag"><i></i>TD Signal · The receipts</span>
+      <h1><span class="h1wk">Record<span class="slash" aria-hidden="true"></span></span><span class="h1sub">TD Signal's picks record, graded every week</span></h1>
+      <p class="lede">Every pick TD Signal posts: the parlay and prop of the week, plus the Top TD Play. Graded from official stats and locked at kickoff. Wins and losses both stay up.${D.sample?" Showing sample picks.":""}</p>
+      <p class="small">Following your own picks? Tap <b class="trk-i">+</b> on any player and track them on the <a class="plink" href="${linkTo("live")}">Live tab</a>.</p>
+    </div>
+    <div class="lh-stats rstats">
+      ${st("big "+(tot>=0?"pos":"neg"),unitsTxt(tot),"Total units")}
+      ${st("",recLine(R.parlay),`Parlays · ${unitsTxt(R.parlay.units)}`)}
+      ${st("",recLine(R.prop),`Props · ${unitsTxt(R.prop.units)}`)}
+      ${st("",`${TR.w}-${TR.l}`,"Top TD play")}
+      ${st(roi>=0?"pos":"neg",`${roi>=0?"+":""}${roi.toFixed(0)}%`,"ROI per unit risked")}
+      ${st("wide",`${R.legs.total?Math.round(100*R.legs.hit/R.legs.total):0}%`,`Parlay legs hit · ${R.legs.hit}/${R.legs.total}`)}
+    </div>
+  </section>
   <div class="card ${rv()}" style="padding:16px 18px;margin-top:14px"><div class="nk-t" style="margin-bottom:4px">Units over time</div>${unitsChart(D.weeks)||'<p class="small">The chart appears after two graded weeks.</p>'}</div>
   ${TOPPLAY&&TOPPLAY.history&&TOPPLAY.history.length?`<h2 class="${rv()}">Top touchdown play <small>${TOPPLAY.record.w}-${TOPPLAY.record.l} this season</small></h2>
   <div class="card ${rv()}"><div style="padding:6px 20px 10px">${TOPPLAY.history.map(h=>`<div class="tprow"><span class="wkl">Week ${h.week}</span><span class="lt"><a class="pl" href="${linkTo("player/"+slug(h.name))}">${esc(h.name)}</a><small>${h.prob?fmtPct(h.prob)+" model chance":""}${h.detail?`, ${esc(h.detail)}`:""}</small></span>${h.result==="win"?'<span class="rtag win">Hit</span>':h.result==="loss"?'<span class="rtag loss">Miss</span>':h.result==="void"?'<span class="rtag push">Void</span>':'<span class="rtag pend">Pending</span>'}</div>`).join("")}</div></div>`:""}
@@ -1365,7 +1401,7 @@ function viewGame(id){
   const ca=teamCtx(g.away);
   const W=g.wx,snow=!W.indoor&&W.temp!=="--"&&+W.temp<=34&&W.precip>=30;
   const cond=[
-    [wxArt(W.indoor||/dome|roof/i.test(g.st.roof)?"dome":"stadium"),g.st.name,g.st.city||g.st.roof],
+    [stadiumArt(g.home),g.st.name,g.st.city||g.st.roof,"stad"],
     [wxArt(/turf/i.test(g.st.surface)?"turf":"grass"),g.st.surface,g.st.roof.split(",")[0].split(" (")[0]],
     [wxArt("temp",{t:W.indoor?72:W.temp}),W.indoor?"72°F":W.temp+"°F",W.indoor?"Climate controlled":"Temperature"],
     [wxArt("wind",{mph:W.indoor?0:W.wind}),W.indoor?"Calm":`${W.wind} mph ${W.dir}`,W.indoor?"Indoors, no wind":W.wind>=15?"Strong wind":"Wind"],
@@ -1380,7 +1416,7 @@ function viewGame(id){
     </div>
   </div>
   ${gamePreview(g)}
-  <div class="cond">${cond.map(([art,b,s])=>`<div class="card ${rv()}">${art}<b>${b}</b><span>${s}</span></div>`).join("")}</div>
+  <div class="cond">${cond.map(([art,b,s,c])=>`<div class="card ${c||""} ${rv()}">${art}<b>${b}</b><span>${s}</span></div>`).join("")}</div>
   <p class="note ${rv()}">${wxExplain(g)} ${g.st.note}</p>
   <h2 class="${rv()}">Touchdown chances</h2>
   <div class="cols2">${side(g.away)}${side(g.home)}</div>
@@ -1458,6 +1494,70 @@ document.addEventListener("pointermove",e=>{
   const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");
 });
 
+
+// ---------- Stadium art: each home stadium drawn with its signature features ----------
+const ST_BODY="M5 29C5 23 17 19 32 19S59 23 59 29V37C59 42 47 45.5 32 45.5S5 42 5 37Z";
+function stField(y){y=y||30;return `<ellipse cx="32" cy="${y}" rx="14.5" ry="3.8" fill="#2DB765"/><path d="M32 ${y-3.7}v7.4M25 ${y-3.2}v6.4M39 ${y-3.2}v6.4" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>`}
+function stBowl(o){                     // open-air bowl: shell, seats, field
+  return `<path d="${ST_BODY}" fill="${o.shell}"/>
+    <path d="M5 34C5 39 17 42 32 42S59 39 59 34" fill="none" stroke="${o.line||"rgba(0,0,0,.25)"}" stroke-width="${o.lw||1}"/>
+    <ellipse cx="32" cy="29" rx="26" ry="9" fill="${o.inner||"#141B24"}"/>
+    <ellipse cx="32" cy="29.6" rx="22.5" ry="7.2" fill="${o.seat}"/>
+    ${o.rim?`<ellipse cx="32" cy="29" rx="26" ry="9" fill="none" stroke="${o.rim}" stroke-width="1.4"/>`:""}
+    ${stField()}`;
+}
+function stDome(o){                     // roofed: shell + roof over the top
+  return `<path d="${ST_BODY}" fill="${o.shell}"/>
+    <path d="M6 29C6 ${o.h||14} 19 ${(o.h||14)-6} 32 ${(o.h||14)-6}S58 ${o.h||14} 58 29C58 33 46 36 32 36S6 33 6 29Z" fill="${o.roof}"/>`;
+}
+const STAD={
+  ARI:()=>`${stDome({shell:"#AEB8C2",roof:"#D9DEE3",h:16})}<g stroke="#7D8894" stroke-width=".9">${[9,13,17,21,25,29,33,37,41,45,49,53].map(x=>`<path d="M${x} ${x<32?36-((32-x)/30):36-((x-32)/30)}v8"/>`).join("")}</g><rect x="22" y="13" width="9" height="15" rx="1" fill="#B9C3CC"/><rect x="33" y="13" width="9" height="15" rx="1" fill="#B9C3CC"/>`,
+  ATL:()=>`${stDome({shell:"#2E3640",roof:"#5C6874",h:15})}<g fill="#8E9AA6" stroke="#2E3640" stroke-width=".6">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M32 22L${(32+15*Math.cos(a*Math.PI/180)).toFixed(1)} ${(22+6*Math.sin(a*Math.PI/180)).toFixed(1)}L${(32+15*Math.cos((a+30)*Math.PI/180)).toFixed(1)} ${(22+6*Math.sin((a+30)*Math.PI/180)).toFixed(1)}Z"/>`).join("")}</g><ellipse cx="32" cy="22" rx="4" ry="1.8" fill="#9FD3FF" class="glow"/>`,
+  BAL:()=>`${stBowl({shell:"#3A2A5C",seat:"#5B3E96"})}<path d="M10 22C16 16 28 15 30 15V21C22 21 15 23 10 26Z" fill="#8E99A5" stroke="#C5CDD5" stroke-width=".7"/><path d="M54 22C48 16 36 15 34 15V21C42 21 49 23 54 26Z" fill="#8E99A5" stroke="#C5CDD5" stroke-width=".7"/><path d="M30 15V21M34 15V21" stroke="#9E7C0C" stroke-width="1"/>`,
+  BUF:()=>`${stBowl({shell:"#3B4048",seat:"#1C4FA0"})}<path d="M3 27C3 18 17 13 32 13S61 18 61 27C61 29 59 30 57 31C55 25 45 21 32 21S9 25 7 31C5 30 3 29 3 27Z" fill="#8E99A5"/><path d="M3 27C3 18 17 13 32 13S61 18 61 27" fill="none" stroke="#C5CDD5" stroke-width="1"/><g stroke="#2A2F36" stroke-width=".7">${[10,16,22,28,34,40,46,52].map(x=>`<path d="M${x} 38v6"/>`).join("")}</g>`,
+  CAR:()=>`${stBowl({shell:"#2A3038",seat:"#0085CA",rim:"#BFC0BF"})}<path d="M8 22V12M56 22V12" stroke="#8B97A6" stroke-width="1.4"/><rect x="5.5" y="10" width="5" height="3" rx="1" fill="#FFF3B0" class="flick"/><rect x="53.5" y="10" width="5" height="3" rx="1" fill="#FFF3B0" class="flick"/>`,
+  CHI:()=>`${stBowl({shell:"#CFC6AE",seat:"#0B162A"})}<path d="M14 23C14 13 50 10 53 17L53 24C40 20 25 20 14 24Z" fill="#8C99A6" stroke="#5E6977" stroke-width=".8"/><path d="M6 34h52" stroke="#EDE6D2" stroke-width="1.6"/><g fill="#F4EFE2">${[8,12,16,20,24,28,32,36,40,44,48,52,56].map(x=>`<rect x="${x-.9}" y="34" width="1.8" height="9" rx=".5"/>`).join("")}</g><path d="M6 43.2h52" stroke="#EDE6D2" stroke-width="1.6"/>`,
+  CIN:()=>`${stBowl({shell:"#2B2B2B",seat:"#FB4F14"})}<path d="M9 25C12 15 24 11 30 11L29 21C21 21 13 23 9 25Z" fill="#F2F4F6"/><path d="M55 25C52 15 40 11 34 11L35 21C43 21 51 23 55 25Z" fill="#F2F4F6"/><path d="M30 11L29 21M34 11L35 21" stroke="#B9C3CC" stroke-width=".8"/>`,
+  CLE:()=>`<path d="M0 26C10 23 20 24 32 23S54 22 64 25V31H0Z" fill="#2F6DB5" class="water"/>${stBowl({shell:"#4A3426",seat:"#FF3C00",rim:"#311D00"})}`,
+  DAL:()=>`${stDome({shell:"#5E7184",roof:"#9FB4C8",h:16})}<path d="M3 31C8 6 24 4 32 4S56 6 61 31" fill="none" stroke="#C7D2DD" stroke-width="2.2"/><path d="M8 31C12 11 25 9 32 9S52 11 56 31" fill="none" stroke="#C7D2DD" stroke-width="1.4"/><rect x="27" y="17" width="10" height="5" rx="1" fill="#0B162A" stroke="#7FB8E8" stroke-width=".7" class="glow"/>`,
+  DEN:()=>`${stBowl({shell:"#3A3F46",seat:"#FB4F14"})}<path d="M6 25C12 14 22 16 32 13C42 16 52 14 58 25C52 21 42 21 32 21S12 21 6 25Z" fill="#C9D1D9"/><path d="M6 25C12 14 22 16 32 13C42 16 52 14 58 25" fill="none" stroke="#FB4F14" stroke-width="1"/>`,
+  DET:()=>`<rect x="2" y="22" width="14" height="21" fill="#7A4A33"/><g fill="#C9A27A">${[5,9,13].map(x=>[25,30,35].map(y=>`<rect x="${x-1}" y="${y}" width="2" height="2.6"/>`).join("")).join("")}</g>${stDome({shell:"#5D6B78",roof:"#E8EDF2",h:17})}<path d="M46 25L58 29V37L46 41Z" fill="#8EC5F0" fill-opacity=".8"/><path d="M50 26.5v13M54 28v10" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/>`,
+  GB:()=>`${stBowl({shell:"#203731",seat:"#A7B0BA",rim:"#FFB612",line:"#FFB612",lw:1.4})}<g stroke="#7A4A33" stroke-width=".8">${[9,15,21,27,33,39,45,51].map(x=>`<path d="M${x} 38.5v5"/>`).join("")}</g><rect x="49" y="22" width="11" height="16" rx="1" fill="#7FB3D5" fill-opacity=".85" stroke="#FFB612" stroke-width=".8"/>`,
+  HOU:()=>`${stDome({shell:"#C3CBD3",roof:"#EEF1F4",h:17})}<path d="M10 22L16 15L22 22L28 15L34 22L40 15L46 22L52 15L56 22" fill="none" stroke="#9AA6B4" stroke-width="1"/><path d="M8 23H56" stroke="#9AA6B4" stroke-width="1"/><path d="M31 11v24M33 11v24" stroke="#03202F" stroke-opacity=".5" stroke-width=".8"/>`,
+  IND:()=>`<path d="${ST_BODY}" fill="#9C5B3B"/><path d="M6 29L32 8L58 29C58 33 46 36 32 36S6 33 6 29Z" fill="#7E8C99"/><path d="M32 8L32 36" stroke="#5E6977" stroke-width=".8"/><path d="M24 26L32 14L40 26Z" fill="#9FD3FF" fill-opacity=".8"/><path d="M28 26V20M32 26V15M36 26V20" stroke="#fff" stroke-opacity=".6" stroke-width=".6"/>`,
+  JAX:()=>`${stBowl({shell:"#1C2833",seat:"#006778",rim:"#D7A22A"})}<rect x="2" y="14" width="13" height="7" rx="1" fill="#0D1117" stroke="#9FE3EE" stroke-width=".8"/><rect x="49" y="14" width="13" height="7" rx="1" fill="#0D1117" stroke="#9FE3EE" stroke-width=".8"/><rect x="3.5" y="15.5" width="10" height="4" fill="#00A3B4" class="glow"/><rect x="50.5" y="15.5" width="10" height="4" fill="#00A3B4" class="glow"/>`,
+  KC:()=>`${stBowl({shell:"#5E6977",seat:"#E31837",rim:"#FFB81C"})}<path d="M32 33L37 41L32 39L27 41Z" fill="#E31837" stroke="#fff" stroke-width=".7"/>`,
+  LV:()=>`<defs><radialGradient id="lvg" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#5A5F66"/><stop offset="1" stop-color="#0A0A0A"/></radialGradient></defs>${stDome({shell:"#151515",roof:"url(#lvg)",h:14})}<path d="M10 33C18 36 46 36 54 33" stroke="#A5ACAF" stroke-width=".8" fill="none"/><path d="M58 40V14" stroke="#A5ACAF" stroke-width="1.6"/><path class="torch" d="M58 6C55 10 56 12 58 14C60 12 61 10 58 6Z" fill="#FF9A2E"/><path class="torch" d="M58 9C57 11 57.5 12.5 58 13.5C58.5 12.5 59 11 58 9Z" fill="#FFE07A"/>`,
+  LA:()=>stadSoFi(), LAC:()=>stadSoFi(),
+  MIA:()=>`${stBowl({shell:"#1F2A33",seat:"#008E97",rim:"#FC4C02"})}<path d="M6 24C12 17 24 15 32 15S52 17 58 24C52 22 42 21 32 21S12 22 6 24Z" fill="#E8EEF3"/><g stroke="#C5CDD5" stroke-width="1.2">${[[7,24,7,7],[57,24,57,7],[18,18,18,4],[46,18,46,4]].map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}"/>`).join("")}</g><g stroke="#C5CDD5" stroke-width=".5" opacity=".8"><path d="M7 7L18 18M18 4L32 15M46 4L32 15M57 7L46 18"/></g>`,
+  MIN:()=>`<path d="${ST_BODY}" fill="#2B2F36"/><path d="M2 32L44 9L58 27C58 33 46 36 32 36S8 34 2 32Z" fill="#3E4650"/><path d="M14 27L44 11L54 25C46 27 30 28 14 27Z" fill="#8EC5F0" fill-opacity=".75"/><path d="M2 32L44 9" stroke="#C5CDD5" stroke-width="1"/>`,
+  NE:()=>`${stBowl({shell:"#3A4350",seat:"#002244",rim:"#C60C30"})}<path d="M17 21C24 12 40 12 47 21" fill="none" stroke="#C5CDD5" stroke-width="1.6"/><path d="M21 21V17M27 21V14.5M37 21V14.5M43 21V17" stroke="#C5CDD5" stroke-width=".8"/><path d="M53 22L54.5 8H57.5L59 22Z" fill="#F2F4F6"/><rect x="53.6" y="5.5" width="4.8" height="3" fill="#C60C30"/><path d="M55 5.5L56 3L57 5.5Z" fill="#C60C30"/><path class="beam" d="M56 7L64 3V11Z" fill="#FFF3B0" fill-opacity=".55"/>`,
+  NO:()=>`<path d="${ST_BODY}" fill="#B89A5B"/><g stroke="#8A7240" stroke-width=".8">${[9,14,19,24,29,34,39,44,49,54].map(x=>`<path d="M${x} 33v10"/>`).join("")}</g><path d="M4 30C4 16 19 10 32 10S60 16 60 30C60 33 47 35 32 35S4 33 4 30Z" fill="#E9ECEF"/><path d="M9 26C14 20 50 20 55 26M15 20C20 16 44 16 49 20" fill="none" stroke="#C5CDD5" stroke-width=".8"/>`,
+  NYG:()=>stadMetLife(), NYJ:()=>stadMetLife(),
+  PHI:()=>`${stBowl({shell:"#2A3038",seat:"#004C54"})}<path d="M7 25C12 13 26 12 31 12L30 21C22 21 13 23 7 25Z" fill="#C9D1D9"/><path d="M57 25C52 13 38 12 33 12L34 21C42 21 51 23 57 25Z" fill="#C9D1D9"/><path d="M7 25C12 13 26 12 31 12M57 25C52 13 38 12 33 12" fill="none" stroke="#A5ACAF" stroke-width=".9"/>`,
+  PIT:()=>`${stBowl({shell:"#2B2B2B",seat:"#FFB612"})}<path d="M0 41C10 39 22 40 32 40S54 39 64 41V48H0Z" fill="#2F6DB5" class="water"/><path d="M40 40C44 33 56 33 60 40" fill="none" stroke="#FFB612" stroke-width="1.6"/><path d="M44 40V36M50 40V34.5M56 40V36" stroke="#FFB612" stroke-width=".8"/>`,
+  SF:()=>`${stBowl({shell:"#3A3F46",seat:"#AA0000"})}<rect x="4" y="7" width="22" height="20" rx="1" fill="#5E6977"/><g fill="#9FD3FF" fill-opacity=".7">${[10,14,18,22].map(y=>`<rect x="6" y="${y}" width="18" height="2"/>`).join("")}</g><rect x="4" y="5.5" width="22" height="2.2" fill="#2DB765" fill-opacity=".8"/>`,
+  SEA:()=>`${stBowl({shell:"#2A3340",seat:"#002244",rim:"#69BE28"})}<path d="M6 25C8 8 30 6 32 6" fill="none" stroke="#A5ACAF" stroke-width="1.8"/><path d="M58 25C56 8 34 6 32 6" fill="none" stroke="#A5ACAF" stroke-width="1.8"/><path d="M9 24C14 15 25 13 30 13V21C21 21 14 22 9 24ZM55 24C50 15 39 13 34 13V21C43 21 50 22 55 24Z" fill="#C9D1D9" fill-opacity=".85"/>`,
+  TB:()=>`${stBowl({shell:"#34302B",seat:"#D50A0A",rim:"#FF7900"})}<g class="ship"><path d="M43 24H61L58 29H46Z" fill="#7A4A33"/><path d="M51 24V10M56 24V13" stroke="#5E4030" stroke-width=".9"/><path d="M51 11L46 22H51Z" fill="#F4EFE2"/><path d="M56 14L52.5 22H56Z" fill="#F4EFE2"/><path d="M51 10L55 11.5L51 13Z" fill="#D50A0A"/></g>`,
+  TEN:()=>`${stBowl({shell:"#1C2B3A",seat:"#0C2340",rim:"#4B92DB"})}<path d="M0 41C10 39 22 40 32 40S54 39 64 41V48H0Z" fill="#2F6DB5" class="water"/><g fill="#5E6977">${[[44,30,4,10],[49,26,3,14],[53,28,4,12],[58,31,3,9]].map(([x,y,w,h])=>`<rect x="${x}" y="${y-14}" width="${w}" height="${h}"/>`).join("")}</g><path d="M49 12L50.5 9L52 12Z" fill="#5E6977"/>`,
+  WAS:()=>`${stBowl({shell:"#3B1520",seat:"#5A1414",rim:"#FFB612"})}<path d="M5 31C5 36 17 39 32 39S59 36 59 31" fill="none" stroke="#FFB612" stroke-opacity=".6" stroke-width=".8"/>`
+};
+function stadSoFi(){
+  return `<path d="M8 34C8 39 19 42 32 42S56 39 56 34V38C56 42 45 45 32 45S8 42 8 38Z" fill="#5E6977"/>
+    <ellipse cx="32" cy="32" rx="24" ry="8" fill="#141B24"/><ellipse cx="32" cy="32.6" rx="20.5" ry="6.4" fill="#2F6DB5"/>${stField(33)}
+    <path d="M1 25C3 15 20 11 32 11S61 15 63 25C60 28 50 23 44 26C38 22 26 22 20 26C14 23 4 28 1 25Z" fill="#E8F1FA" fill-opacity=".6" stroke="#fff" stroke-opacity=".8" stroke-width=".8"/>
+    <g stroke="#fff" stroke-opacity=".35" stroke-width=".5"><path d="M10 15L18 24M18 12.5L25 23M27 11.2L31 22M37 11.2L33 22M46 12.5L39 23M54 15L46 24"/></g>
+    <ellipse cx="32" cy="22" rx="9" ry="2.6" fill="none" stroke="#0B0F14" stroke-width="1.6"/><ellipse cx="32" cy="22" rx="9" ry="2.6" fill="none" stroke="#9FD3FF" stroke-width=".7" class="glow"/>`;
+}
+function stadMetLife(){
+  return `<path d="M4 23H60V41C60 43 47 45 32 45S4 43 4 41Z" fill="#9AA6B4"/><g stroke="#6F7B88" stroke-width=".8">${[8,12,16,20,24,28,32,36,40,44,48,52,56].map(x=>`<path d="M${x} 27v15"/>`).join("")}</g>
+    <rect class="metband" x="4" y="22" width="56" height="4" fill="#1F6FEB"/><path d="M6 22C10 16 22 14 32 14S54 16 58 22Z" fill="#141B24"/><ellipse cx="32" cy="20" rx="17" ry="4" fill="#5E6977"/>${stField(20.5)}`;
+}
+function stadiumArt(team,size){
+  const f=STAD[team],w=size||58;
+  const inner=f?f():stBowl({shell:"#3A4350",seat:"#5E6977"});
+  return `<svg class="art stad" width="${w}" height="${(w*.75).toFixed(0)}" viewBox="0 0 64 48" aria-hidden="true">${inner}</svg>`;
+}
 
 // ---------- Animated condition art (game pages + slate weather) ----------
 let artN=0;
