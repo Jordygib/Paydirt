@@ -957,6 +957,21 @@ table.snaps .stick,table.rz .stick{background:var(--panel)}
 .lg-good{border-color:var(--win)!important}.lg-bad{border-color:var(--loss)!important}
 @media (max-width:900px){.hero{gap:30px}}
 @media (prefers-reduced-motion:reduce){.field .run,h1 .h1wk::before{animation:none}}
+
+/* player links + player page glance tiles */
+a.pl-hit{flex:none;display:block;border-radius:50%;text-decoration:none}
+a.pl-hit:hover .av{box-shadow:0 0 0 2px var(--accent)}
+a.pl-name{color:inherit;text-decoration:none}
+a.pl-name:hover{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}
+.glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gl{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 3px 0 var(--line2)}
+.gl.gl-td{box-shadow:inset 0 3px 0 var(--accent)}
+.gl.t-good{box-shadow:inset 0 3px 0 var(--win)} .gl.t-bad{box-shadow:inset 0 3px 0 var(--loss)}
+.gl-k{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.gl b{display:block;margin:4px 0 2px;font-size:30px;font-weight:800;font-stretch:84%;line-height:1.05}
+.gl-s{display:block;font-size:12.5px;color:var(--muted)}
+.gl-s em{font-style:normal;font-weight:700}
+.gl.t-good .gl-s em{color:var(--win)} .gl.t-bad .gl-s em{color:var(--loss)}
 </style>
 </head>
 <body>
@@ -1201,6 +1216,12 @@ function propsFor(p){
   return out.filter(keep);
 }
 let PROPS=P.flatMap(propsFor);
+// every stat line the model projects for one player (player page), whether or not it makes the Props board
+function allPropsFor(x){
+  const p=P.find(q=>q.name===x.name)||x;
+  const stats={QB:["Passing yards","Rushing yards"],RB:["Rushing yards","Receptions","Receiving yards"],WR:["Receptions","Receiving yards","Rushing yards"],TE:["Receptions","Receiving yards"]}[p.pos]||[];
+  return stats.map(st=>PROPS.find(r=>r.p.name===p.name&&r.stat===st)||(p[PROP_MIN[st][0]]>0?buildProp(p,st):null)).filter(Boolean);
+}
 
 // ---------- Visual helpers ----------
 const tc=t=>`--tc:${TEAMS[t].c}`;
@@ -1333,7 +1354,7 @@ function searchBox(){return `<label class="search"><svg viewBox="0 0 24 24" fill
 const emptyMsg=()=>`<div class="card empty" style="padding:40px 20px">No players match “${esc(query)}”. Try a last name or a team like “Bills” or “KC”.</div>`;
 function tdRow(x,i){const m=x.m;return `<details class="card ${rv()}"><summary class="td-row">
     <span class="rank">${i+1}</span>
-    <span class="who">${av(x)}<span class="nm">${x.name}<small>${x.pos}, ${x.team} vs ${m.opp}${x.inj?", questionable":""}</small>${x.role?`<small class="role">${esc(x.role)}</small>`:""}</span></span>
+    <span class="who"><a class="pl-hit" href="${linkTo("player/"+slug(x.name))}" aria-label="${esc(x.name)} props and projections">${av(x)}</a><span class="nm"><a class="pl-name" href="${linkTo("player/"+slug(x.name))}">${x.name}</a><small>${x.pos}, ${x.team} vs ${m.opp}${x.inj?", questionable":""}</small>${x.role?`<small class="role">${esc(x.role)}</small>`:""}</span></span>
     <span class="fieldcell">${field(m.prob)}</span>
     <span class="pc ${m.prob>=.4?"hot":""}">${fmtPct(m.prob)}</span>
     ${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}
@@ -1373,7 +1394,7 @@ function rangeBar(r){
 function propRow(r){
   const chain=r.chain.map((s,i)=>`${i?'<span class="op">›</span>':""}<div class="step ${i===r.chain.length-1?"final":""}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
   return `<details class="card ${rv()}"><summary class="pr-row">
-    <span class="who">${av(r.p)}<span class="nm">${r.p.name}<small>${r.p.pos}, ${r.p.team} vs ${r.c.opp}${r.p.inj?", questionable":""}</small>${r.p.role?`<small class="role">${esc(r.p.role)}</small>`:""}<small class="show-sm">${r.stat}: ${fmtVal(r.proj,r.kind)} proj, avg ${fmtVal(r.avg,r.kind)}</small></span></span>
+    <span class="who"><a class="pl-hit" href="${linkTo("player/"+slug(r.p.name))}" aria-label="${esc(r.p.name)} props and projections">${av(r.p)}</a><span class="nm"><a class="pl-name" href="${linkTo("player/"+slug(r.p.name))}">${r.p.name}</a><small>${r.p.pos}, ${r.p.team} vs ${r.c.opp}${r.p.inj?", questionable":""}</small>${r.p.role?`<small class="role">${esc(r.p.role)}</small>`:""}<small class="show-sm">${r.stat}: ${fmtVal(r.proj,r.kind)} proj, avg ${fmtVal(r.avg,r.kind)}</small></span></span>
     <span class="pr-stat hide-sm">${r.stat}<small>${r.book?`Line ${r.line} (${r.book.book})`:`${r.p.role?"Role-adjusted avg":r.p.blend?"Blended avg":"Season avg"} ${fmtVal(r.avg,r.kind)}${r.p.blend&&r.p.cur?` (${fmtVal(r.p.cur[STAT_KEY[r.stat]],r.kind)} this season)`:""}`}</small></span>
     <span class="proj hide-sm">${fmtVal(r.proj,r.kind)}<small class="${r.diff>=.02?"up":r.diff<=-.02?"down":""}">${r.diff>=0?"+":""}${Math.round(r.diff*100)}% vs avg</small></span>
     ${ring(r.over)}
@@ -2407,7 +2428,7 @@ function viewPlayer(s){
   const x=ALL.find(p=>slug(p.name)===s);
   if(!x) return `<div class="empty"><h1 class="${rv()}">Player not found</h1><p class="lede ${rv()}">This player isn't on this week's board. He may be injured, on a bye, or no longer in a featured role.</p><p class="${rv()}"><a href="${linkTo("td")}">See every player's TD chance</a></p></div>`;
   const m=x.m,g=m.g,wk=wkNum(),opp=TEAMS[m.opp]?TEAMS[m.opp].n:m.opp;
-  const props=PROPS.filter(r=>r.p.name===x.name);
+  const props=allPropsFor(x);
   const mates=ALL.filter(p=>p.team===x.team&&p.name!==x.name);
   const rank=ALL.findIndex(p=>p.name===x.name)+1;
   let snapRow="";
@@ -2427,11 +2448,16 @@ function viewPlayer(s){
     <div style="width:100%">${field(m.prob,true)}</div>
     <div class="pc-act">${trackBtn({player:x.name,team:x.team,market:"Anytime TD"},true)}</div>
   </div>
+  <h2 class="${rv()}">This week's projections <small>Week ${wk} vs ${m.opp}</small></h2>
+  <div class="glance ${rv()}">
+    <div class="gl gl-td"><span class="gl-k">Anytime TD</span><b>${fmtPct(m.prob)}</b><span class="gl-s">${count(m.lam,2)} expected TDs</span></div>
+    ${props.map(r=>`<div class="gl t-${tierOf(r.over)}"><span class="gl-k">${r.stat}</span><b>${fmtVal(r.proj,r.kind)}</b><span class="gl-s">${r.book?`Line ${r.line}`:`Avg ${fmtVal(r.avg,r.kind)}`}, <em>${fmtPct(r.over)} over</em></span></div>`).join("")}
+  </div>
+  ${props.length?`<h2 class="${rv()}">Every prop for ${esc(x.name)}</h2><div class="list">${props.map(propRow).join("")}</div>`:`<p class="note ${rv()}">No player props are posted for ${esc(x.name)} this week. His TD chance is above.</p>`}
   <p class="lede ${rv()}" style="max-width:75ch">${x.name} has a <b>${fmtPct(m.prob)}</b> chance to score a touchdown against ${opp} in Week ${wk}, the ${rank}${["th","st","nd","rd"][(rank%100>10&&rank%100<14)?0:Math.min(rank%10,4)%4]||"th"} highest on this week's board. ${TEAMS[x.team].n} are projected for ${f1(m.pts)} points ${wxLine}.${propLine?` The model projects ${propLine}.`:""}</p>
   <h2 class="${rv()}">Touchdown breakdown</h2>
   <div class="card ${rv()}"><div style="padding:18px 22px 26px 28px">${tdDetail(x)}</div></div>
   ${rzPlayerSection(x)}
-  ${props.length?`<h2 class="${rv()}">Player props</h2><div class="list">${props.map(propRow).join("")}</div>`:""}
   ${snapRow}
   <h2 class="${rv()}">The matchup</h2>
   <a class="card ${rv()}" href="${linkTo("game/"+g.id)}" style="display:block;padding:16px 20px;text-decoration:none"><b>${TEAMS[g.away].n} at ${TEAMS[g.home].n}</b><div class="small">${g.day}, ${g.time}. ${g.st.name}. Full game breakdown, every player's TD chance and props.</div></a>
