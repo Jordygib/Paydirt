@@ -972,6 +972,82 @@ a.pl-name:hover{color:var(--accent2);text-decoration:underline;text-underline-of
 .gl-s{display:block;font-size:12.5px;color:var(--muted)}
 .gl-s em{font-style:normal;font-weight:700}
 .gl.t-good .gl-s em{color:var(--win)} .gl.t-bad .gl-s em{color:var(--loss)}
+
+/* ===== detail pass ===== */
+/* signal meter stamp: replaces the pill */
+.hero-tag,.hero-tag.live{padding:0;border:0;background:none;border-radius:0;gap:12px;font-size:13.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+.hero-tag b{color:var(--ink);font-weight:700}
+.hero-tag i{position:relative;width:3px;height:14px;border-radius:1px;background:var(--win);box-shadow:none;margin-right:10px;transform-origin:bottom;animation:meter 1.8s ease-in-out infinite;animation-delay:-.6s}
+.hero-tag i::before,.hero-tag i::after{content:"";position:absolute;bottom:0;width:3px;border-radius:1px;background:inherit;transform-origin:bottom;animation:meter 1.8s ease-in-out infinite}
+.hero-tag i::before{left:-6px;height:7px;animation-delay:-1.2s}
+.hero-tag i::after{left:6px;height:14px;top:auto;animation-delay:0s}
+.hero-tag i{height:10px}
+.hero-tag.live i{background:var(--live)}
+@keyframes meter{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+
+/* big titles: lit lettering on a sideline with yard hash marks */
+h1 .h1wk::before{display:none}
+h1 .h1wk,.lhero h1 .h1wk,.hero h1 .h1wk,.f-name{position:relative;padding-bottom:20px;font-weight:800;letter-spacing:-1.6px;
+  background:linear-gradient(180deg,#FFFFFF 35%,#A9B5D6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+h1 .h1wk b{-webkit-text-fill-color:transparent}
+h1 .h1wk::after,.f-name::after{content:"";position:absolute;left:0;right:-24px;bottom:0;height:11px;
+  background:
+    linear-gradient(90deg,var(--accent),rgba(139,124,255,.35) 55%,transparent) 0 100%/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,255,255,.38) 0 2px,transparent 2px 16px) 0 0/100% 7px no-repeat;
+  -webkit-mask:linear-gradient(90deg,#000 60%,transparent);mask:linear-gradient(90deg,#000 60%,transparent);
+  transform-origin:left;animation:sideline .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sideline{from{transform:scaleX(0)}}
+.lhero h1 .h1wk::after{background:
+    linear-gradient(90deg,var(--live),rgba(255,77,94,.35) 55%,transparent) 0 100%/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,255,255,.38) 0 2px,transparent 2px 16px) 0 0/100% 7px no-repeat}
+.lhero h1 .waves{-webkit-text-fill-color:initial}
+h1 .h1sub{margin-top:4px}
+.f-name{display:inline-block;padding-bottom:16px;margin-bottom:8px}
+.preview h1 .h1wk{padding-bottom:16px}
+
+/* hero numbers: one scoreboard strip instead of three boxes */
+.hero-meta{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hero-meta>span{background:none;border:0;border-radius:0;padding:16px 18px 14px}
+.hero-meta>span+span{border-left:1px solid var(--line)}
+.hero-meta b{background:linear-gradient(180deg,#fff 40%,#A9B5D6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* countdown: scoreboard digits with colons, no boxes */
+.cd-unit,.hero-ko .cd-unit{position:relative;background:none;min-width:44px;padding:2px 4px}
+.cd-unit b,.hero-ko .cd-unit b{font-size:26px;font-weight:800;font-stretch:84%;font-variant-numeric:tabular-nums}
+.cd-unit small{font-size:11px;color:var(--faint)}
+.cd-unit+.cd-unit::before{content:":";position:absolute;left:-4px;top:1px;font-size:22px;font-weight:700;color:var(--faint)}
+.hero-ko .nk-t,.lh-ko .nk-t{color:var(--muted);font-weight:600;font-size:13px}
+
+/* record + result chips */
+.tprec{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--raise);font-size:12.5px}
+.tprec b{padding:2px 8px;border-radius:999px;background:var(--ink);color:#0A0F1E;font-weight:800}
+.tplast{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tplast::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.tplast.win{color:var(--win)} .tplast.win::before{background:var(--win)}
+.tplast.loss{color:var(--loss)} .tplast.loss::before{background:var(--loss)}
+.tp-h .eyebrow,.picks-h .nk-t{color:var(--ink);font-weight:700;font-size:14.5px}
+.recs{display:inline-flex;gap:6px;margin-left:auto}
+.recs>span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--raise);font-size:12.5px;color:var(--muted)}
+.recs b{color:var(--ink)} .recs i{font-style:normal;font-weight:700}
+.recs i.up{color:var(--win)} .recs i.down{color:var(--loss)}
+.picks-h .small{padding:3px 9px;border-radius:999px;border:1px solid var(--line2);font-size:12px}
+
+/* small labels across cards */
+.hr-h .plink{font-size:13.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);text-decoration:none}
+.hr-h .plink:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tl-r{width:18px;height:18px;display:grid;place-items:center;font-size:11.5px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--ink)}
+.badge,.pcard .badge{color:var(--accent2);font-weight:600}
+@media (max-width:760px){
+  h1 .h1wk,.lhero h1 .h1wk,.hero h1 .h1wk{padding-bottom:16px}
+  .hero-meta>span{padding:12px 12px}
+  .recs{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.hero-tag i,.hero-tag i::before,.hero-tag i::after,h1 .h1wk::after,.f-name::after{animation:none}}
+.cd-unit+.cd-unit::before{top:-1px;font-size:24px;line-height:30px}
+.cd-unit b,.hero-ko .cd-unit b{line-height:30px}
+.hero-tag i{height:11px}.hero-tag i::before{height:6px}.hero-tag i::after{height:15px}
+.hk-m small [data-tv]{margin-left:6px}
+@media (max-width:760px){.toplist .tl-r{display:none}}
 </style>
 </head>
 <body>
@@ -1314,7 +1390,7 @@ function viewSlate(){
   const top5=ALL.slice(0,5),maxP=Math.max(.01,...top5.map(x=>x.m.prob));
   return `<section class="hero">
     <div class="hero-l">
-      <span class="hero-tag"><i></i>${LIVE?`Updated ${new Date(META.updated).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}`:"TD Signal"}</span>
+      <span class="hero-tag"><i></i><span>${LIVE?`Board updated <b>${new Date(META.updated).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}</b>`:"TD Signal"}</span></span>
       <h1><span class="h1wk">Week <b>${wk}</b></span> <span class="h1sub">NFL anytime touchdown predictions &amp; picks</span></h1>
       <div class="hero-meta"><span><b>${count(GAMES.length)}</b>games</span><span><b>${count(ALL.length)}</b>players projected</span><span><b>${count(Math.round(ALL.reduce((a,x)=>a+x.m.prob,0)))}</b>expected scorers</span></div>
       ${n?`<a class="hero-ko" href="${linkTo("game/"+n.id)}"><span class="nk-t">Next kickoff</span><span class="hk-m">${shield(n.away,22)}${n.away}<em>at</em>${shield(n.home,22)}${n.home}<small>${n.day}, ${n.time}${tvHTML(gKey(n))?", ":""}<span data-tv="${gKey(n)}">${tvHTML(gKey(n))}</span></small></span>${cd(n,"clock")}</a>`:""}
@@ -1521,7 +1597,7 @@ function viewRecord(){
   const st=(cls,v,l)=>`<div class="ls ${cls}"><b>${v}</b><span>${l}</span></div>`;
   return `<section class="hero rhero">
     <div class="hero-l">
-      <span class="hero-tag"><i></i>Every pick, graded</span>
+      <span class="hero-tag"><i></i><span>Every pick, <b>graded</b></span></span>
       <h1><span class="h1wk">Record</span> <span class="h1sub">TD Signal's picks record, graded every week</span></h1>
       <p class="lede">Every pick TD Signal posts: the parlay and prop of the week, plus the Top TD Play. Graded from official stats and locked at kickoff. Wins and losses both stay up.${D.sample?" Showing sample picks.":""}</p>
       <p class="small">Following your own picks? Tap <b class="trk-i">+</b> on any player and track them on the <a class="plink" href="${linkTo("live")}">Live tab</a>.</p>
