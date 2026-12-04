@@ -623,6 +623,7 @@ main{overflow-x:clip}
 .cond .card{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center}
 .cond .card .art{grid-row:1/3;margin:0}
 .g-wx .art{width:30px;height:30px;flex:none}
+.g-wx .art.stad{width:46px;height:35px}
 .art .drops path{animation:fall 1.25s linear infinite;animation-delay:var(--d)}
 @keyframes fall{0%{transform:translateY(-5px);opacity:0}20%{opacity:1}100%{transform:translateY(11px);opacity:0}}
 .a-drop .dropbody{transform-origin:24px 40px;animation:wobble 3s ease-in-out infinite}
@@ -1286,7 +1287,7 @@ function viewSlate(){
     return `<a class="grow" href="${linkTo("game/"+g.id)}">
       <span class="g-when"><span><b>${g.day.split(",")[0]}</b> ${g.time}</span><span data-lsc="${gKey(g)}">${lscHTML(gKey(g))}</span><span data-tv="${gKey(g)}">${tvHTML(gKey(g))}</span></span>
       <span class="g-teams"><span class="g-t">${shield(g.away,22)}<b>${g.away}</b><em>${f1(implied(g,g.away))} proj</em></span><span class="g-t">${shield(g.home,22)}<b>${g.home}</b><em>${f1(implied(g,g.home))} proj</em></span></span>
-      <span class="g-wx">${wxArtFor(g,30)}<span>${g.wx.indoor?"Indoors":g.wx.temp==="--"?"Forecast soon":`${g.wx.temp}°, ${g.wx.wind} mph`}<small class="${im.lvl}">${im.txt}</small></span></span>
+      <span class="g-wx">${g.wx.indoor&&!/neutral/i.test(g.st.note||"")?stadiumArt(g.home,46):wxArtFor(g,30)}<span>${g.wx.indoor?esc(g.st.name||"Indoors"):g.wx.temp==="--"?"Forecast soon":`${g.wx.temp}°, ${g.wx.wind} mph`}<small class="${im.lvl}">${g.wx.indoor?"Indoors":im.txt}</small></span></span>
       <span class="g-top"><small>Top TD threat</small><b>${best?best.name:"TBD"}</b><em>${best?fmtPct(best.m.prob):""}</em></span>
     </a>`}).join("");
   const top5=ALL.slice(0,5),maxP=Math.max(.01,...top5.map(x=>x.m.prob));
