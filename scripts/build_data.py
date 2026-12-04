@@ -348,6 +348,7 @@ def player_table(use, rosters, rr, tr, season):
             rush=r1(r["rush"] / games), rushYd=r1(r["rushYd"] / games), td=int(r["rtd"] + r["ctd"]),
             trend=int(trend), passYd=r1(r["passYd"] / games) if pos == "QB" else 0, att=r["att"] / games,
             num=None if pd.isna(num) else int(num),
+            espn=None if pd.isna(info.get("espn_id")) else int(info.get("espn_id")),
             games=int(games),
             use3=int(p3),
             att_last=int(passes[(passes["passer_player_id"] == r["id"]) & (passes["game_id"] == latest)].shape[0]) if latest else 0,
@@ -1511,6 +1512,9 @@ def main():
         p = {k: r[k] for k in ["name", "team", "pos", "share", "snap", "tgt", "rec", "recYd", "rush", "rushYd", "td",
                                "trend", "passYd"]}
         p = {k: (v.item() if hasattr(v, "item") else v) for k, v in p.items()}
+        hs = r.get("espn")
+        if hs is not None and not pd.isna(hs):
+            p["hs"] = int(hs)  # ESPN id, used for the player headshot
         if r["id"] in injuries["q"]:
             p["inj"] = "Q"
         if r.get("role"):
