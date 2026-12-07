@@ -1048,6 +1048,10 @@ h1 .h1sub{margin-top:4px}
 .hero-tag i{height:11px}.hero-tag i::before{height:6px}.hero-tag i::after{height:15px}
 .hk-m small [data-tv]{margin-left:6px}
 @media (max-width:760px){.toplist .tl-r{display:none}}
+.tp-hist{font-size:12.5px;font-weight:600;color:var(--accent2);padding:3px 10px;border-radius:999px;border:1px solid var(--line2)}
+a.tplay:hover .tp-hist{border-color:var(--accent);background:var(--accent-soft)}
+#top-td-history{scroll-margin-top:150px}
+.tprow .av{width:36px;height:36px;flex:none}
 </style>
 </head>
 <body>
@@ -1401,8 +1405,8 @@ function viewSlate(){
     </div>
   </section>
   <div class="slatetop">
-    <a class="card tplay" style="--tc:${TEAMS[a.team].c}" href="${linkTo("player/"+slug(a.name))}">
-      <div class="tp-h"><span class="eyebrow">Top touchdown play</span>${topPlayRecord()}${trackBtn({player:a.name,team:a.team,market:"Anytime TD"})}</div>
+    <a class="card tplay" style="--tc:${TEAMS[a.team].c}" href="${PATHMODE?linkTo("record")+"#top-td-history":linkTo("record")}" aria-label="Top touchdown play history">
+      <div class="tp-h"><span class="eyebrow">Top touchdown play</span>${topPlayRecord()}<span class="tp-hist">Every week</span>${trackBtn({player:a.name,team:a.team,market:"Anytime TD"})}</div>
       <div class="tp-m">${av(a,true)}<div><span class="tp-name">${a.name}</span><span class="small">${a.pos}, ${TEAMS[a.team].n} vs ${TEAMS[m.opp].n}</span></div><span class="tp-pct">${count(Math.round(m.prob*100))}<small>%</small></span></div>
       ${field(m.prob,true)}
       <div class="facts">
@@ -1612,8 +1616,8 @@ function viewRecord(){
     </div>
   </section>
   <div class="card ${rv()}" style="padding:16px 18px;margin-top:14px"><div class="nk-t" style="margin-bottom:4px">Units over time</div>${unitsChart(D.weeks)||'<p class="small">The chart appears after two graded weeks.</p>'}</div>
-  ${TOPPLAY&&TOPPLAY.history&&TOPPLAY.history.length?`<h2 class="${rv()}">Top touchdown play <small>${TOPPLAY.record.w}-${TOPPLAY.record.l} this season</small></h2>
-  <div class="card ${rv()}"><div style="padding:6px 20px 10px">${TOPPLAY.history.map(h=>`<div class="tprow"><span class="wkl">Week ${h.week}</span><span class="lt"><a class="pl" href="${linkTo("player/"+slug(h.name))}">${esc(h.name)}</a><small>${h.prob?fmtPct(h.prob)+" model chance":""}${h.detail?`, ${esc(h.detail)}`:""}</small></span>${h.result==="win"?'<span class="rtag win">Hit</span>':h.result==="loss"?'<span class="rtag loss">Miss</span>':h.result==="void"?'<span class="rtag push">Void</span>':'<span class="rtag pend">Pending</span>'}</div>`).join("")}</div></div>`:""}
+  ${TOPPLAY&&TOPPLAY.history&&TOPPLAY.history.length?`<h2 class="${rv()}" id="top-td-history">Top touchdown play history <small>${TOPPLAY.record.w}-${TOPPLAY.record.l} this season</small></h2>
+  <div class="card ${rv()}"><div style="padding:6px 20px 10px">${TOPPLAY.history.map(h=>`<div class="tprow"><span class="wkl">Week ${h.week}</span>${h.team&&TEAMS[h.team]?av({name:h.name,team:h.team}):""}<span class="lt"><a class="pl" href="${linkTo("player/"+slug(h.name))}">${esc(h.name)}</a><small>${h.prob?fmtPct(h.prob)+" model chance":""}${h.detail?`, ${esc(h.detail)}`:""}</small></span>${h.result==="win"?'<span class="rtag win">Hit</span>':h.result==="loss"?'<span class="rtag loss">Miss</span>':h.result==="void"?'<span class="rtag push">Void</span>':'<span class="rtag pend">Pending</span>'}</div>`).join("")}</div></div>`:""}
   <h2 class="${rv()}">Week by week</h2>
   <div class="wlist">${D.weeks.map(w=>`<div class="card wk ${rv()}"><div class="wk-h"><b>Week ${w.week}</b>${w.posted?`<span class="small">Posted ${new Date(w.posted).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>`:""}</div><div class="bets">${w.parlay?betBlock(w.parlay,"Parlay","par"):""}${w.prop?betBlock(w.prop,"Prop","pro"):""}</div></div>`).join("")}</div>
   <p class="small" style="margin-top:14px">1 unit risked per pick unless noted. Parlay odds are the price posted at the sportsbook when the pick was made. For entertainment and information only; 21+. If gambling stops being fun, call 1-800-GAMBLER.</p>`;
@@ -2473,8 +2477,9 @@ document.addEventListener("click",e=>{
   if(!PATHMODE||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
   const a=e.target.closest("a[href]"); if(!a||a.target) return;
   const h=a.getAttribute("href"); if(!h||!h.startsWith("/")||h.startsWith("//")) return;
-  e.preventDefault(); history.pushState(null,"",h); render(); window.scrollTo(0,0);
+  e.preventDefault(); history.pushState(null,"",h); render(); scrollToHash();
 });
+function scrollToHash(){const id=PATHMODE&&location.hash.slice(1),el=id&&document.getElementById(id);if(el){el.classList.add("in");requestAnimationFrame(()=>el.scrollIntoView({block:"start"}))}else window.scrollTo(0,0)}
 window.addEventListener("popstate",()=>render());
 // Touchscreens: act on the tap ourselves when the finger lifts. iPhone Safari cancels clicks if anything on
 // the page changes during a tap (our countdowns and animations always are), which made taps "do nothing".
@@ -2598,6 +2603,7 @@ async function boot(){
   document.querySelectorAll("#nav a[data-r],#footNav a[data-r]").forEach(a=>a.setAttribute("href",linkTo(a.dataset.r)));
   document.querySelector(".brand").setAttribute("href",linkTo("slate"));
   render();
+  if(location.hash.length>1) setTimeout(scrollToHash,350);
   liveStart();
   window.__ready=true;
 }
