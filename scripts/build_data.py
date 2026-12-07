@@ -566,8 +566,21 @@ def short_name(n):
     return f"{parts[0][0]}. {' '.join(parts[1:])}" if len(parts) > 1 else str(n)
 
 
+def _snapfrac(r):
+    v = r.get("snap2") if hasattr(r, "get") else None
+    try:
+        v = float(v)
+        return None if pd.isna(v) else v
+    except (TypeError, ValueError):
+        return None
+
+
 def redistribute(t, out_ids):
-    """Hand ruled-out players' workload to healthy teammates. Volume moves; each player keeps his own efficiency."""
+    """Hand a ruled-out player's workload to healthy teammates. Volume moves; each player keeps his own efficiency.
+    Only real roles move work: the player who is out must have been on the field a lot (35%+ of snaps over his
+    last two games) with real volume. A backup or return man going out changes nothing. Teammates who already
+    play nearly every snap (85%+) can't gain snaps and only pick up a small slice of targets, so a WR1 doesn't get
+    a boost because a reserve is out. "Expanded role" is shown only for part-timers whose volume grows 15%+."""
     t = t.copy()
     t["role"] = ""
     gone = t[t["id"].isin(out_ids) & (t["use3"] > 0)]
@@ -575,13 +588,23 @@ def redistribute(t, out_ids):
         gone = gone[gone["played_last"].map(lambda v: v is None or bool(v))]
     healthy = t[~t["id"].isin(out_ids)]
     for _, o in gone.iterrows():
+        sf = _snapfrac(o)
+        if sf is not None and sf < 0.35:
+            continue  # part-timer: his absence doesn't change anyone's role
         if o["pos"] == "RB":
+            if o["rush"] + o["tgt"] < 7:
+                continue
             heirs = healthy[healthy["pos"] == "RB"].sort_values(["use3", "rush"], ascending=False).head(2)
             weights = [0.60, 0.25][:len(heirs)]
         elif o["pos"] in ("WR", "TE"):
+            if o["tgt"] < 3:
+                continue
             heirs = healthy[healthy["pos"].isin(["WR", "TE"]) & (healthy["tgt"] > 0)]
-            tot = heirs["tgt"].sum()
-            weights = list(0.75 * heirs["tgt"] / tot) if tot > 0 else []
+            # the next man up absorbs most of it; full-time starters only a little
+            room = heirs.apply(lambda h: 0.3 if (_snapfrac(h) or 0) >= 0.85 else 1.0, axis=1) if len(heirs) else []
+            raw = heirs["tgt"] * room if len(heirs) else heirs["tgt"]
+            tot = raw.sum() if len(heirs) else 0
+            weights = list(0.75 * raw / tot) if tot > 0 else []
         else:
             continue  # QB changes are handled by starter selection
         for (idx, h), w in zip(heirs.iterrows(), weights):
@@ -589,16 +612,21 @@ def redistribute(t, out_ids):
             ypt = h["recYd"] / h["tgt"] if h["tgt"] > 0 else 7.0
             cr = h["rec"] / h["tgt"] if h["tgt"] > 0 else 0.65
             add_rush, add_tgt = w * o["rush"], w * o["tgt"]
+            base = h["rush"] + h["tgt"]
             t.loc[idx, "rush"] = r1(h["rush"] + add_rush)
             t.loc[idx, "rushYd"] = r1(h["rushYd"] + add_rush * ypc)
             t.loc[idx, "tgt"] = r1(h["tgt"] + add_tgt)
             t.loc[idx, "rec"] = r1(h["rec"] + add_tgt * cr)
             t.loc[idx, "recYd"] = r1(h["recYd"] + add_tgt * ypt)
             t.loc[idx, "share"] = r1(h["share"] + w * o["share"], 3)
-            t.loc[idx, "snap"] = int(round(h["snap"] + w * o["snap"]))
-            t.loc[idx, "use3"] = int(h["use3"] + w * o["use3"])
-            note = f"Expanded role, {short_name(o['name'])} out"
-            t.loc[idx, "role"] = note if not t.loc[idx, "role"] else t.loc[idx, "role"] + f", {short_name(o['name'])}"
+            hf = _snapfrac(h)
+            if hf is None or hf < 0.85:  # full-timers are already on the field
+                t.loc[idx, "snap"] = int(round(h["snap"] + w * o["snap"]))
+                t.loc[idx, "use3"] = int(h["use3"] + w * o["use3"])
+            gain = add_rush + add_tgt
+            if (hf is None or hf < 0.85) and gain >= 1.0 and gain >= 0.15 * max(base, 1):
+                note = f"Expanded role, {short_name(o['name'])} out"
+                t.loc[idx, "role"] = note if not t.loc[idx, "role"] else t.loc[idx, "role"] + f", {short_name(o['name'])}"
             healthy = t[~t["id"].isin(out_ids)]
     return t
 
