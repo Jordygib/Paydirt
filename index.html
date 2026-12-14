@@ -1119,6 +1119,20 @@ a.tplay:hover .tp-hist{border-color:var(--accent);background:var(--accent-soft)}
   .tdc-who{grid-template-columns:auto minmax(0,1fr)}.tdc-who .clip{grid-column:1/-1;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){.odo-r{transition:none}.tdc.hit::before,.tdc.hit .tdc-hit span,.tdc.hit .odo,.tdc.hit,.tdc-last.in .tdc-who,.tdc-pips i.pop{animation:none}.tdc.hit .tdc-hit{opacity:0}.tdc.hit::before{opacity:.3;transform:none}}
+
+/* scored / no TD badges */
+.tdres{display:block}
+.tdres:empty{display:none}
+.tdr{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 9px 2px 6px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.tdr.yes{background:rgba(61,220,151,.16);color:var(--win);box-shadow:inset 0 0 0 1px rgba(61,220,151,.35)}
+.tdr.yes svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tdr.yes i{font-style:normal;font-weight:600;font-size:10.5px;color:#0A2A1C;background:var(--win);border-radius:999px;padding:0 6px;margin-left:2px}
+.tdr.no{background:rgba(255,255,255,.05);color:var(--muted);padding-left:9px}
+.tdr.wait{background:rgba(255,77,94,.08);color:#C9A7AE;padding-left:8px}
+.tdr .ld{width:6px;height:6px;border-radius:50%;background:var(--live);animation:tdcBeat 2s infinite}
+.tdres.pop .tdr{animation:pipPop .8s cubic-bezier(.2,.9,.3,1.4)}
+.toplist .tdr{margin-top:5px}
+[data-tdrow].scored{box-shadow:inset 3px 0 0 var(--win)}
 </style>
 </head>
 <body>
@@ -1468,7 +1482,7 @@ function viewSlate(){
     </div>
     <div class="hero-r">
       <div class="hr-h"><span class="nk-t">Most likely to score</span><a class="plink" href="${linkTo("td")}">Full board</a></div>
-      <ol class="toplist">${top5.map((x,i)=>`<li style="--tc:${TEAMS[x.team].c};--d:${120+i*90}ms"><a href="${linkTo("player/"+slug(x.name))}"><span class="tl-r">${i+1}</span>${av(x)}<span class="tl-n">${esc(x.name)}<small>${x.pos}, ${x.team} vs ${x.m.opp}</small></span><span class="tl-p">${count(Math.round(x.m.prob*100))}<small>%</small></span><span class="tl-bar"><i style="width:${(x.m.prob/maxP*100).toFixed(1)}%"></i></span></a>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</li>`).join("")}</ol>
+      <ol class="toplist">${top5.map((x,i)=>`<li style="--tc:${TEAMS[x.team].c};--d:${120+i*90}ms"><a href="${linkTo("player/"+slug(x.name))}"><span class="tl-r">${i+1}</span>${av(x)}<span class="tl-n">${esc(x.name)}<small>${x.pos}, ${x.team} vs ${x.m.opp}</small>${tdResSlot(x)}</span><span class="tl-p">${count(Math.round(x.m.prob*100))}<small>%</small></span><span class="tl-bar"><i style="width:${(x.m.prob/maxP*100).toFixed(1)}%"></i></span></a>${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}</li>`).join("")}</ol>
     </div>
   </section>
   <div class="slatetop">
@@ -1499,9 +1513,9 @@ function matchQ(p){
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function searchBox(){return `<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search a player or team" value="${esc(query)}" autocomplete="off" spellcheck="false" aria-label="Search a player or team"></label>`}
 const emptyMsg=()=>`<div class="card empty" style="padding:40px 20px">No players match “${esc(query)}”. Try a last name or a team like “Bills” or “KC”.</div>`;
-function tdRow(x,i){const m=x.m;return `<details class="card ${rv()}"><summary class="td-row">
+function tdRow(x,i){const m=x.m;return `<details class="card ${rv()}" data-tdrow><summary class="td-row">
     <span class="rank">${i+1}</span>
-    <span class="who"><a class="pl-hit" href="${linkTo("player/"+slug(x.name))}" aria-label="${esc(x.name)} props and projections">${av(x)}</a><span class="nm"><a class="pl-name" href="${linkTo("player/"+slug(x.name))}">${x.name}</a><small>${x.pos}, ${x.team} vs ${m.opp}${x.inj?", questionable":""}</small>${x.role?`<small class="role">${esc(x.role)}</small>`:""}</span></span>
+    <span class="who"><a class="pl-hit" href="${linkTo("player/"+slug(x.name))}" aria-label="${esc(x.name)} props and projections">${av(x)}</a><span class="nm"><a class="pl-name" href="${linkTo("player/"+slug(x.name))}">${x.name}</a><small>${x.pos}, ${x.team} vs ${m.opp}${x.inj?", questionable":""}</small>${x.role?`<small class="role">${esc(x.role)}</small>`:""}${tdResSlot(x)}</span></span>
     <span class="fieldcell">${field(m.prob)}</span>
     <span class="pc ${m.prob>=.4?"hot":""}">${fmtPct(m.prob)}</span>
     ${trackBtn({player:x.name,team:x.team,market:"Anytime TD"})}
@@ -2319,6 +2333,7 @@ function liveApply(){
   if(box&&!typing){box.innerHTML=liveBody();bindLive();tickCountdowns()}
   const hs=document.getElementById("lhStats"); if(hs){const h=heroStatsHTML();if(hs.innerHTML!==h)hs.innerHTML=h;tickCountdowns()}
   tdcUpdate();
+  tdResApply();
 }
 function stripHTML(){
   if(!GAMES||!GAMES.length) return "";
@@ -2470,6 +2485,24 @@ function viewLive(){
   </section>
   <div id="tdBanner" class="tdbanner" aria-live="polite"></div>
   <div id="liveBox">${liveBody()}</div>`;
+}
+
+
+// ---------- did he score? (TD odds rows + Slate top 5), from the same ESPN feed as the Live tab ----------
+function tdRes(name,team){
+  if(!LV||!LV.ok) return "";
+  const g=Object.values(LV.games).find(g=>g.away===team||g.home===team);
+  if(!g||g.state==="pre") return "";
+  const k=nameKey(name),n=LV.tds.filter(e=>e.key===k&&(!e.team||e.team===team)).length;
+  if(n) return `<span class="tdr yes"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4 5 8.8 9.6 3.4"/></svg>${n>1?`Scored ${n} TDs`:"Scored"}${g.done?"":`<i>live</i>`}</span>`;
+  return g.done?`<span class="tdr no">No TD</span>`:`<span class="tdr wait"><i class="ld"></i>No TD yet</span>`;
+}
+const tdResSlot=x=>`<span class="tdres" data-tdres="${esc(x.name)}" data-team="${x.team}">${tdRes(x.name,x.team)}</span>`;
+function tdResApply(){
+  document.querySelectorAll("[data-tdres]").forEach(el=>{
+    const h=tdRes(el.dataset.tdres,el.dataset.team);
+    if(el.innerHTML!==h){const was=el.querySelector(".yes");el.innerHTML=h;if(!was&&el.querySelector(".yes"))el.classList.add("pop");el.closest("[data-tdrow]")&&el.closest("[data-tdrow]").classList.toggle("scored",!!el.querySelector(".yes"))}
+  });
 }
 
 // ---------- live touchdown counter ----------
