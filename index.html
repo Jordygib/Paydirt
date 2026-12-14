@@ -2395,7 +2395,16 @@ function clipLink(e){
   return `<a class="clip" href="https://www.youtube.com/@NFL/search?query=${encodeURIComponent(`${e.name} touchdown ${team}`)}" target="_blank" rel="noopener" title="Opens the NFL's YouTube channel. Clips usually post a few minutes after the play.">${PLAY}Find clip</a>`;
 }
 function bookCTA(){
-  return `<div class="card book"><div><b>Bet this week's picks</b><span class="small">Lines move, so check the price at the book before you bet.</span></div><a class="bookbtn" href="${esc(BOOK.url)}" target="_blank" rel="sponsored nofollow noopener">Open ${esc(BOOK.name)}</a>
+  // this week's parlay goes straight into the FanDuel betslip when every leg was found there
+  const D=picksData(),w=D&&!D.sample&&D.weeks[0],bet=w&&w.parlay&&!w.parlay.locked&&w.parlay.result==="pending"?w.parlay:null,fd=bet&&bet.fd;
+  const slip=fd&&fd.slip,game=fd&&fd.event;
+  const url=slip||game||BOOK.url;
+  const title=slip?"Bet this week's parlay":"Bet this week's picks";
+  const sub=slip?`Loads all ${bet.legs.length} legs into your ${esc(BOOK.name)} betslip. Check the price there: odds move, and boosts don't carry over.`
+    :game?`Opens this game on ${esc(BOOK.name)} so you can add the legs. Lines move, so check the price before you bet.`
+    :"Lines move, so check the price at the book before you bet.";
+  const label=slip?`Add to ${esc(BOOK.name)} betslip`:game?`Open this game on ${esc(BOOK.name)}`:`Open ${esc(BOOK.name)}`;
+  return `<div class="card book"><div><b>${title}</b><span class="small">${sub}</span></div><a class="bookbtn" href="${esc(url)}" target="_blank" rel="sponsored nofollow noopener">${label}</a>
     <p class="small bookfine">21+ and physically in a legal state. Bet responsibly. Gambling problem? Call 1-800-GAMBLER.</p></div>`;
 }
 let feedState={kind:"all",n:25};

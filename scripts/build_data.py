@@ -957,6 +957,115 @@ def player_props(event_ids, remaining):
 
 
 
+# ---------------- "Bet this parlay on FanDuel": one link that loads the parlay's legs into the betslip ----------------
+FD_MARKETS = {"passing yards": "player_pass_yds", "rushing yards": "player_rush_yds", "receiving yards": "player_reception_yds",
+              "receptions": "player_receptions", "anytime td": "player_anytime_td", "anytime touchdown": "player_anytime_td",
+              "passing tds": "player_pass_tds", "passing touchdowns": "player_pass_tds",
+              "rush + rec yards": "player_rush_reception_yds", "rushing + receiving yards": "player_rush_reception_yds"}
+FD_BASE = "https://sportsbook.fanduel.com/"
+
+
+def _fd_ids(outcome, market):
+    """FanDuel market + selection id for one outcome, from its betslip link or its source ids."""
+    link = outcome.get("link") or ""
+    if "addToBetslip" in link:
+        from urllib.parse import urlparse, parse_qs
+        q = parse_qs(urlparse(link).query)
+        m = next((v[0] for k, v in q.items() if k.lower().startswith("marketid")), None)
+        s = next((v[0] for k, v in q.items() if k.lower().startswith("selectionid")), None)
+        if m and s:
+            return m, s
+    if outcome.get("sid") and market.get("sid"):
+        return str(market["sid"]), str(outcome["sid"])
+    return None
+
+
+def fanduel_parlay_link(legs, games_by_team, now):
+    """Find each leg on FanDuel (standard and alternate lines) and build one addToBetslip link.
+    Falls back to the FanDuel game page. Costs about 1 credit per market per game."""
+    events, _ = odds_get("sports/americanfootball_nfl/events", {})   # free: doesn't use credits
+    ev_for = {}
+    for ev in events:
+        h, a = ODDS_TEAMS.get(ev["home_team"]), ODDS_TEAMS.get(ev["away_team"])
+        if h and a:
+            ev_for[h] = ev_for[a] = ev["id"]
+    need = defaultdict(set)
+    for l in legs:
+        mk = FD_MARKETS.get(str(l.get("market", "")).lower())
+        eid = ev_for.get(l.get("team"))
+        if not mk or not eid:
+            return None
+        need[eid].add(mk)
+        if mk != "player_anytime_td":
+            need[eid].add(mk + "_alternate")
+    found, event_link = {}, None
+    for eid, mks in need.items():
+        ev, _ = odds_get(f"sports/americanfootball_nfl/events/{eid}/odds",
+                         dict(bookmakers="fanduel", markets=",".join(sorted(mks)), oddsFormat="american",
+                              includeLinks="true", includeSids="true"))
+        fd = next((b for b in ev.get("bookmakers", []) if b.get("key") == "fanduel"), None)
+        if not fd:
+            continue
+        event_link = event_link or fd.get("link")
+        for i, l in enumerate(legs):
+            if ev_for.get(l.get("team")) != eid or i in found:
+                continue
+            mk = FD_MARKETS[str(l["market"]).lower()]
+            side = str(l.get("side", "over")).lower()
+            for m in fd.get("markets", []):
+                if m.get("key") not in (mk, mk + "_alternate"):
+                    continue
+                for o in m.get("outcomes", []):
+                    if norm_name(o.get("description") or "") != norm_name(l["player"]):
+                        continue
+                    if mk == "player_anytime_td":
+                        ok = o.get("name") in ("Yes", "Over")
+                    else:
+                        ok = str(o.get("name", "")).lower() == side and o.get("point") is not None \
+                             and abs(float(o["point"]) - float(l.get("line", -1))) < 0.01
+                    ids = ok and _fd_ids(o, m)
+                    if ids:
+                        found[i] = ids
+                        break
+                if i in found:
+                    break
+    out = {"event": event_link, "found": len(found), "legs": len(legs), "checked": now.isoformat()}
+    if len(found) == len(legs):
+        q = "&".join(f"marketId[{i}]={found[i][0]}&selectionId[{i}]={found[i][1]}" for i in range(len(legs)))
+        out["slip"] = FD_BASE + "addToBetslip?" + q
+    return out
+
+
+def add_fanduel_links(picks_out, prev, now):
+    """Adds a FanDuel link to this week's parlay/prop before kickoff. Cached between runs; a miss is retried after 6 hours."""
+    if not ODDS_KEY or not picks_out or not picks_out.get("weeks"):
+        return
+    prev_weeks = {f"{w['season']}-{w['week']}": w for w in (((prev or {}).get("PICKS") or {}).get("weeks") or [])}
+    w = picks_out["weeks"][0]
+    old = prev_weeks.get(f"{w['season']}-{w['week']}", {})
+    for kind in ("parlay", "prop"):
+        bet = w.get(kind)
+        if not bet:
+            continue
+        cached = (old.get(kind) or {}).get("fd")
+        if cached and cached.get("src") == bet.get("source"):
+            fresh = cached.get("slip") or (now - datetime.fromisoformat(cached["checked"])) < timedelta(hours=6)
+            if fresh:
+                bet["fd"] = cached
+                continue
+        if bet.get("locked") or bet.get("result") not in ("pending", None):
+            continue
+        try:
+            link = fanduel_parlay_link(bet["legs"], None, now)
+        except Exception as e:
+            log("FanDuel link failed:", repr(e))
+            link = None
+        if link:
+            link["src"] = bet.get("source")
+            bet["fd"] = link
+            log(f"FanDuel {kind} link: {link['found']} of {link['legs']} legs matched" + (" (betslip link ready)" if link.get("slip") else ""))
+
+
 # ---------------------------------------------------------------- picks of the week (graded automatically)
 MARKETS = {
     "anytime td": "td", "anytime touchdown": "td", "passing yards": "passYd", "rushing yards": "rushYd",
@@ -1574,6 +1683,7 @@ def main():
         PICKS=grade_picks(load_picks(), prev, sched, pbp, rosters, snaps, season, now),
         TOPPLAY=safe_top_play(players, out_games, dvp, calib, prev, sched, pbp, rosters, snaps, season, int(week), now),
     )
+    add_fanduel_links(data.get("PICKS"), prev, now)
     with open(OUT, "w") as f:
         json.dump(data, f, separators=(",", ":"), default=float)
     log(f"wrote {OUT}: {len(out_games)} games, {len(players)} players, {len(prop_out)} players with prop lines")
